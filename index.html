@@ -37,6 +37,7 @@
 
 html {
   min-height: 100%;
+  font-size: 16px;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   touch-action: manipulation;
@@ -51,18 +52,21 @@ body {
   background: var(--outer-bg);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   -webkit-tap-highlight-color: transparent;
 
-  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
-  --font-body: "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display-default: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-body-default: "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: var(--font-display-default);
+  --font-body: var(--font-body-default);
   --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
   --ease: cubic-bezier(.22, .75, .3, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-drawer: cubic-bezier(.22, .8, .22, 1);
 
   --outer-bg: #DDE9E3;
   --bg: #EDF3EE;
@@ -262,7 +266,8 @@ textarea:focus-visible {
   border-bottom: 1px solid var(--line);
   -webkit-backdrop-filter: blur(16px) saturate(1.1);
   backdrop-filter: blur(16px) saturate(1.1);
-  transition: background-color .28s ease, border-color .28s ease;
+  transition: background-color .28s ease, border-color .28s ease, transform .32s var(--ease-drawer), opacity .22s ease;
+  will-change: transform;
 }
 
 .brand-row {
@@ -468,7 +473,20 @@ body[data-theme="night"] .brand-mark {
   box-shadow: var(--shadow);
   -webkit-backdrop-filter: blur(18px) saturate(1.2);
   backdrop-filter: blur(18px) saturate(1.2);
-  transition: background-color .28s ease, border-color .28s ease;
+  transition: background-color .28s ease, border-color .28s ease, transform .32s var(--ease-drawer), opacity .22s ease;
+  will-change: transform;
+}
+
+body.chrome-hidden .app-header {
+  transform: translate3d(0, -105%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.chrome-hidden .bottom-nav {
+  transform: translate3d(-50%, calc(100% + 32px + env(safe-area-inset-bottom)), 0);
+  opacity: 0;
+  pointer-events: none;
 }
 
 .nav-button {
@@ -541,6 +559,55 @@ body[data-theme="night"] .brand-mark {
   }
 }
 
+.today-jump {
+  position: fixed;
+  right: max(18px, calc((100vw - 760px) / 2 + 12px));
+  bottom: calc(102px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 9px 15px 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-ink);
+  font-family: var(--font-body);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 10px 24px var(--primary-shadow), 0 2px 8px rgba(18, 55, 49, .12);
+  transition: bottom .32s var(--ease-drawer), background-color .16s ease, transform .16s ease;
+}
+
+.today-jump:not([hidden]) {
+  animation: today-jump-in .24s var(--ease-out) both;
+}
+
+.today-jump svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.today-jump:hover {
+  background: var(--primary-strong);
+}
+
+.today-jump:active {
+  transform: scale(.97);
+}
+
+body.chrome-hidden .today-jump {
+  bottom: calc(22px + env(safe-area-inset-bottom));
+}
+
 /* ---------- toast and moment ---------- */
 
 .toast-region {
@@ -553,6 +620,11 @@ body[data-theme="night"] .brand-mark {
   display: flex;
   justify-content: center;
   pointer-events: none;
+  transition: bottom .32s var(--ease-drawer);
+}
+
+body.chrome-hidden .toast-region {
+  bottom: calc(22px + env(safe-area-inset-bottom));
 }
 
 .toast {
@@ -953,16 +1025,35 @@ body[data-theme="night"] .brand-mark {
 
 .goal-statement {
   margin: 8px 0 17px;
-  max-width: 19em;
+  max-width: 24em;
   font-family: var(--font-display);
-  font-size: clamp(1.72rem, 6.5vw, 2.72rem);
+  font-size: clamp(1.32rem, 4.9vw, 2.08rem);
   font-weight: 700;
-  line-height: 1.34;
-  letter-spacing: .002em;
+  line-height: 1.44;
+  letter-spacing: .003em;
   color: var(--ink);
   white-space: pre-line;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+
+.goal-statement[data-goal-length="short"] {
+  max-width: 19em;
+  font-size: clamp(1.55rem, 5.8vw, 2.55rem);
+  line-height: 1.36;
+}
+
+.goal-statement[data-goal-length="long"] {
+  max-width: 27em;
+  font-size: clamp(1.12rem, 4.1vw, 1.68rem);
+  line-height: 1.5;
+}
+
+.goal-statement[data-goal-length="xlong"] {
+  max-width: 31em;
+  font-size: clamp(.95rem, 3.4vw, 1.32rem);
+  line-height: 1.56;
+  letter-spacing: .005em;
 }
 
 .hero-progress {
@@ -1321,6 +1412,58 @@ body[data-theme="night"] .brand-mark {
   transition: background-color .28s ease, border-color .28s ease;
 }
 
+.stage-board-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 2px 9px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.stage-board-summary {
+  min-width: 0;
+  color: var(--ink-3);
+  font-size: .76rem;
+  font-weight: 600;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-board-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.stage-board-action {
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font-body);
+  font-size: .77rem;
+  font-weight: 650;
+  line-height: 1.3;
+  transition: background-color .16s ease, color .16s ease, opacity .16s ease;
+}
+
+.stage-board-action:hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+
+.stage-board-action:disabled {
+  opacity: .34;
+  cursor: default;
+}
+
+.stage-board-bar + .stage {
+  padding-top: 16px;
+}
+
 .stage {
   position: relative;
   padding: 20px 0 10px 22px;
@@ -1367,6 +1510,66 @@ body[data-theme="night"] .brand-mark {
 
 .stage-heading {
   min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.stage-heading-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.stage-toggle {
+  position: relative;
+  flex: none;
+  width: 28px;
+  height: 36px;
+  margin: -6px 0 0 -8px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-3);
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.stage-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -4px -6px;
+}
+
+.stage-toggle:hover {
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.stage-toggle .icon {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+  stroke: none;
+  transform: rotate(90deg);
+  transition: transform .2s var(--ease);
+}
+
+.stage.is-collapsed .stage-toggle .icon {
+  transform: rotate(0deg);
+}
+
+.stage.is-collapsed {
+  padding-bottom: 14px;
+}
+
+.stage.is-collapsed::before {
+  bottom: 16px;
+}
+
+.stage.is-collapsed .stage-body {
+  display: none;
 }
 
 .stage-ordinal {
@@ -1432,6 +1635,11 @@ body[data-theme="night"] .brand-mark {
 
 .goal-row + .goal-row {
   border-top: 1px solid var(--line-soft);
+}
+
+.goal-row.is-today-jump {
+  border-radius: 16px;
+  animation: today-spotlight 1.95s var(--ease) both;
 }
 
 .goal-check {
@@ -1815,6 +2023,19 @@ body.is-checking input[data-check-goal] {
   color: var(--completion-idle-ink);
 }
 
+.page--completion .stage-toggle {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .stage-toggle:hover {
+  background: rgba(255, 255, 255, .055);
+  color: var(--completion-lit-title);
+}
+
+.page--completion .stage.is-lit .stage-toggle {
+  color: var(--completion-lit-ink);
+}
+
 .page--completion .stage-ordinal,
 .page--completion .stage-count {
   color: var(--completion-idle-soft);
@@ -2066,6 +2287,252 @@ body.is-checking input[data-check-goal] {
   color: var(--ink-3);
   font-size: .8rem;
   line-height: 1.6;
+}
+
+.preference-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.preference-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preference-head strong {
+  color: var(--ink);
+  font-size: .95rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.preference-head span {
+  color: var(--ink-3);
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.font-size-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.font-size-option {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: .85rem;
+  font-weight: 650;
+  line-height: 1.2;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.font-size-option:hover:not(.is-active) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.font-size-option.is-active {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 4px 12px var(--primary-shadow);
+}
+
+.preference-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .76rem;
+  line-height: 1.65;
+}
+
+.preference-note .icon {
+  width: 15px;
+  height: 15px;
+  margin-top: .24em;
+  color: var(--primary);
+}
+
+.preference-card--compact {
+  gap: 0;
+  padding: 4px 17px;
+}
+
+.preference-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--line-soft);
+}
+
+.font-select-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.font-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.font-select-field > span {
+  color: var(--ink-3);
+  font-size: .74rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.font-select {
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background-color: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-size: max(.95rem, 16px);
+  line-height: 1.45;
+}
+
+.font-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, var(--primary-soft), transparent 58%),
+    var(--surface-2);
+  overflow: hidden;
+}
+
+.font-preview-row {
+  min-width: 0;
+}
+
+.font-preview-label {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--primary);
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.font-preview-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.font-preview-body {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: .86rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.switch-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 0;
+  cursor: pointer;
+}
+
+.switch-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.switch-copy strong {
+  color: var(--ink);
+  font-size: .92rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.switch-copy span {
+  color: var(--ink-3);
+  font-size: .76rem;
+  line-height: 1.55;
+}
+
+.switch-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch-ui {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  transition: background-color .2s ease;
+}
+
+.switch-ui::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(18, 55, 49, .2);
+  transition: transform .22s var(--ease-drawer);
+}
+
+.switch-input:checked + .switch-ui {
+  background: var(--primary);
+}
+
+.switch-input:checked + .switch-ui::after {
+  transform: translateX(20px);
+}
+
+.switch-input:focus-visible + .switch-ui {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .action-sheet {
@@ -2393,6 +2860,7 @@ body.is-checking input[data-check-goal] {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: 16px;
+  font-size: max(1rem, 16px);
   line-height: 1.55;
   outline: none;
   transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
@@ -3016,6 +3484,17 @@ body.is-checking input[data-check-goal] {
   100% { opacity: 0; }
 }
 
+@keyframes today-jump-in {
+  from { opacity: 0; transform: translateY(8px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes today-spotlight {
+  0% { background-color: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+  68% { background-color: var(--primary-soft); box-shadow: inset 0 0 0 2px var(--primary); }
+  100% { background-color: transparent; box-shadow: inset 0 0 0 0 transparent; }
+}
+
 /* ---------- responsive ---------- */
 
 @media (min-width: 520px) {
@@ -3032,6 +3511,10 @@ body.is-checking input[data-check-goal] {
   .first-stage-empty {
     flex-direction: row;
     align-items: center;
+  }
+
+  .font-select-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .first-stage-empty > div {
@@ -3209,7 +3692,7 @@ body.is-checking input[data-check-goal] {
     </main>
   </div>
 
-  <nav class="bottom-nav" aria-label="主导航">
+  <nav class="bottom-nav" id="bottomNav" aria-label="主导航">
     <button type="button" class="nav-button" id="navPlan" data-action="set-view" data-view="plan" aria-label="计划">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="m8 9 1.6 1.6L12.6 7.4M8 15.1h8"/></svg>
@@ -3230,6 +3713,11 @@ body.is-checking input[data-check-goal] {
       <span class="nav-label">我的</span>
     </button>
   </nav>
+
+  <button type="button" class="today-jump" id="todayJump" data-action="jump-today" aria-label="回到今天的待办" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0-5.5-5.5M12 19l5.5-5.5"/></svg>
+    <span>回到今天</span>
+  </button>
 
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
   <div id="celebrationRegion"></div>
@@ -4281,7 +4769,40 @@ body.is-checking input[data-check-goal] {
   var DB_KEY = 'shiji.db.v1';
   var BACKUP_KEY = 'shiji.backup.v1';
   var RAW_BACKUP_KEY = 'shiji.raw-backup.v1';
-  var APP_VERSION = '0.1.0';
+  var UI_KEY = 'shiji.ui.v1';
+  var APP_VERSION = '0.3.0';
+
+  var FONT_SIZES = {
+    small: { label: '小', scale: 0.91 },
+    standard: { label: '标准', scale: 1 },
+    large: { label: '大', scale: 1.12 },
+    xlarge: { label: '特大', scale: 1.24 }
+  };
+  var FONT_SIZE_ORDER = ['small', 'standard', 'large', 'xlarge'];
+  var FONT_TITLE_FALLBACK = '"Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif';
+  var FONT_BODY_FALLBACK = '"HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif';
+  var FONT_LIBRARY = {
+    system: { label: '系统默认', style: '当前风格', cssName: '' },
+    'noto-sans-sc': { label: '思源黑体', style: '现代无衬线', cssName: 'Shiji Noto Sans SC' },
+    'noto-serif-sc': { label: '思源宋体', style: '书卷衬线', cssName: 'Shiji Noto Serif SC' },
+    'lxgw-wenkai': { label: '霞鹜文楷', style: '温和楷体', cssName: 'Shiji WenKai' },
+    'smiley-sans': { label: '得意黑', style: '醒目斜黑', cssName: 'Shiji Smiley Sans' },
+    'zcool-xiaowei': { label: '站酷小薇', style: '清秀文艺', cssName: 'Shiji ZCOOL XiaoWei' },
+    'zcool-qingke-huangyou': { label: '站酷庆科黄油体', style: '粗圆标题', cssName: 'Shiji ZCOOL QingKe HuangYou' },
+    'zcool-kuaile': { label: '站酷快乐体', style: '活泼圆润', cssName: 'Shiji ZCOOL KuaiLe' },
+    'ma-shan-zheng': { label: '马善政毛笔楷书', style: '毛笔行楷', cssName: 'Shiji Ma Shan Zheng' },
+    'long-cang': { label: '龙藏体', style: '硬笔手写', cssName: 'Shiji Long Cang' },
+    'zhi-mang-xing': { label: '钟齐志莽行书', style: '潇洒行书', cssName: 'Shiji Zhi Mang Xing' }
+  };
+  var FONT_ORDER = [
+    'system', 'noto-sans-sc', 'noto-serif-sc', 'lxgw-wenkai', 'smiley-sans',
+    'zcool-xiaowei', 'zcool-qingke-huangyou', 'zcool-kuaile', 'ma-shan-zheng',
+    'long-cang', 'zhi-mang-xing'
+  ];
+  var CHROME_TOP_GUARD = 72;
+  var CHROME_HIDE_AFTER = 96;
+  var CHROME_DOWN_STEP = 12;
+  var CHROME_UP_STEP = 6;
 
   var WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   var CN_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -4303,6 +4824,7 @@ body.is-checking input[data-check-goal] {
     demo: '<path d="M4 19h5v-5h5v-5h5V6h2"/><path d="M3 21h18"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>',
     chevron: '<path d="m9 6 6 6-6 6"/>',
+    triangle: '<path d="M6 4.5 19 12 6 19.5V4.5Z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
     warning: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/>'
   };
@@ -4312,12 +4834,26 @@ body.is-checking input[data-check-goal] {
     db: Core.createEmptyDatabase(),
     view: 'plan',
     today: Core.todayString(),
-    checking: false
+    checking: false,
+    fontSize: 'standard',
+    collapsedStages: {},
+    expandedStages: {},
+    titleFont: 'system',
+    bodyFont: 'system',
+    hideChromeOnScroll: true,
+    focusToday: false,
+    chromeHidden: false,
+    fontLoading: { title: null, body: null }
   };
   var sheetCloseCallback = null;
   var toastTimer = null;
   var celebrationTimer = null;
   var lastRefreshDay = state.today;
+  var scrollState = { lastY: 0, down: 0, up: 0, ticking: false, suppressUntil: 0 };
+  var todayHighlightTimer = null;
+  var fontLoadState = {};
+  var fontWaiters = {};
+  var fontRequestSeq = { title: 0, body: 0 };
 
   /* ---------- basic helpers ---------- */
 
@@ -4437,6 +4973,111 @@ body.is-checking input[data-check-goal] {
       return JSON.parse(raw);
     } catch (_error) {
       return null;
+    }
+  }
+
+  function applyFontSize() {
+    var option = FONT_SIZES[state.fontSize] || FONT_SIZES.standard;
+    document.documentElement.dataset.fontScale = state.fontSize in FONT_SIZES ? state.fontSize : 'standard';
+    document.documentElement.style.fontSize = (16 * option.scale).toFixed(2) + 'px';
+  }
+
+  function applyFontChoice(role) {
+    var isTitle = role === 'title';
+    var id = isTitle ? state.titleFont : state.bodyFont;
+    var item = FONT_LIBRARY[id] || FONT_LIBRARY.system;
+    var property = isTitle ? '--font-display' : '--font-body';
+    if (id === 'system' || !item.cssName) {
+      document.body.style.removeProperty(property);
+      return;
+    }
+    document.body.style.setProperty(property, '"' + item.cssName + '", ' + (isTitle ? FONT_TITLE_FALLBACK : FONT_BODY_FALLBACK));
+  }
+
+  function applyFontChoices() {
+    applyFontChoice('title');
+    applyFontChoice('body');
+  }
+
+  function ensureFontStylesheet(fontId, callback) {
+    var font = FONT_LIBRARY[fontId];
+    if (!font || !font.cssName) {
+      if (typeof callback === 'function') callback(true);
+      return;
+    }
+    if (fontLoadState[fontId] === 'loaded') {
+      if (typeof callback === 'function') callback(true);
+      return;
+    }
+    if (typeof callback === 'function') {
+      if (!fontWaiters[fontId]) fontWaiters[fontId] = [];
+      fontWaiters[fontId].push(callback);
+    }
+    if (fontLoadState[fontId] === 'loading') return;
+    if (fontLoadState[fontId] === 'failed') {
+      var oldLink = document.getElementById('font-style-' + fontId);
+      if (oldLink && oldLink.parentNode) oldLink.parentNode.removeChild(oldLink);
+    }
+    fontLoadState[fontId] = 'loading';
+    var link = document.createElement('link');
+    link.id = 'font-style-' + fontId;
+    link.rel = 'stylesheet';
+    link.href = './fonts/' + fontId + '/font.css';
+    link.onload = function () {
+      fontLoadState[fontId] = 'loaded';
+      var waiters = fontWaiters[fontId] || [];
+      fontWaiters[fontId] = [];
+      waiters.forEach(function (fn) { fn(true); });
+    };
+    link.onerror = function () {
+      fontLoadState[fontId] = 'failed';
+      if (link.parentNode) link.parentNode.removeChild(link);
+      var waiters = fontWaiters[fontId] || [];
+      fontWaiters[fontId] = [];
+      waiters.forEach(function (fn) { fn(false); });
+    };
+    document.head.appendChild(link);
+  }
+
+  function loadUiPreferences() {
+    var saved = readJsonStorage(UI_KEY);
+    var prefs = saved && typeof saved === 'object' ? saved : {};
+    state.fontSize = FONT_SIZES[prefs.fontSize] ? prefs.fontSize : 'standard';
+    state.titleFont = FONT_LIBRARY[prefs.titleFont] ? prefs.titleFont : 'system';
+    state.bodyFont = FONT_LIBRARY[prefs.bodyFont] ? prefs.bodyFont : 'system';
+    state.hideChromeOnScroll = prefs.hideChromeOnScroll !== false;
+    state.focusToday = prefs.focusToday === true;
+    state.collapsedStages = {};
+    state.expandedStages = {};
+    if (prefs.collapsedStages && typeof prefs.collapsedStages === 'object') {
+      Object.keys(prefs.collapsedStages).forEach(function (stageId) {
+        if (prefs.collapsedStages[stageId] === true) state.collapsedStages[stageId] = true;
+      });
+    }
+    if (prefs.expandedStages && typeof prefs.expandedStages === 'object') {
+      Object.keys(prefs.expandedStages).forEach(function (stageId) {
+        if (prefs.expandedStages[stageId] === true) state.expandedStages[stageId] = true;
+      });
+    }
+    applyFontSize();
+    applyFontChoices();
+    if (state.titleFont !== 'system') ensureFontStylesheet(state.titleFont);
+    if (state.bodyFont !== 'system') ensureFontStylesheet(state.bodyFont);
+  }
+
+  function saveUiPreferences() {
+    try {
+      window.localStorage.setItem(UI_KEY, JSON.stringify({
+        fontSize: state.fontSize,
+        collapsedStages: state.collapsedStages,
+        expandedStages: state.expandedStages,
+        titleFont: state.titleFont,
+        bodyFont: state.bodyFont,
+        hideChromeOnScroll: state.hideChromeOnScroll,
+        focusToday: state.focusToday
+      }));
+    } catch (_error) {
+      /* Display preferences are a convenience; plan data is persisted separately. */
     }
   }
 
@@ -4581,6 +5222,146 @@ body.is-checking input[data-check-goal] {
     }
   }
 
+  function chromeCanHide() {
+    return (state.view === 'plan' || state.view === 'completion') && state.hideChromeOnScroll;
+  }
+
+  function setChromeHidden(hidden) {
+    var next = !!hidden && chromeCanHide();
+    if (state.chromeHidden === next) return;
+    state.chromeHidden = next;
+    document.body.classList.toggle('chrome-hidden', next);
+  }
+
+  function resetScrollCounters() {
+    scrollState.lastY = window.scrollY || 0;
+    scrollState.down = 0;
+    scrollState.up = 0;
+  }
+
+  function revealChrome() {
+    setChromeHidden(false);
+    resetScrollCounters();
+    updateTodayJump();
+  }
+
+  function firstTodayTarget(plan) {
+    if (!plan || Core.getActiveLeave(plan, state.today)) return null;
+    for (var stageIndex = 0; stageIndex < plan.stages.length; stageIndex += 1) {
+      var stage = plan.stages[stageIndex];
+      var todayGoals = stage.dailyGoals.filter(function (goal) {
+        return goal.status === 'pending' && goal.dueDate <= state.today;
+      });
+      if (todayGoals.length > 0) {
+        var sorted = Core.sortDailyGoals(todayGoals);
+        return { stage: stage, stageIndex: stageIndex, goal: sorted[0] };
+      }
+    }
+    return null;
+  }
+
+  function updateTodayJump() {
+    if (!dom.todayJump) return;
+    var plan = Core.getActivePlan(state.db);
+    var target = state.view === 'plan' && plan && !Core.planProgress(plan).isComplete ? firstTodayTarget(plan) : null;
+    if (!target || !dom.appHeader || !dom.bottomNav) {
+      dom.todayJump.hidden = true;
+      return;
+    }
+    var row = dom.main.querySelector('.page--plan .goal-row[data-goal-id="' + target.goal.id + '"]');
+    if (!row) {
+      dom.todayJump.hidden = false;
+      return;
+    }
+    var rect = row.getBoundingClientRect();
+    var topEdge = state.chromeHidden ? 0 : dom.appHeader.getBoundingClientRect().bottom;
+    var bottomEdge = state.chromeHidden ? window.innerHeight : dom.bottomNav.getBoundingClientRect().top;
+    var visible = rect.width > 0 && rect.height > 0 && rect.top >= topEdge - 1 && rect.bottom <= bottomEdge + 1;
+    dom.todayJump.hidden = visible;
+  }
+
+  function handleScrollFrame() {
+    scrollState.ticking = false;
+    var maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    var y = Math.min(Math.max(0, window.scrollY || 0), maxScroll);
+    if (!chromeCanHide()) {
+      setChromeHidden(false);
+      scrollState.lastY = y;
+      scrollState.down = 0;
+      scrollState.up = 0;
+      updateTodayJump();
+      return;
+    }
+    if (Date.now() < scrollState.suppressUntil) {
+      scrollState.lastY = y;
+      scrollState.down = 0;
+      scrollState.up = 0;
+      updateTodayJump();
+      return;
+    }
+    var delta = y - scrollState.lastY;
+    scrollState.lastY = y;
+    if (y <= CHROME_TOP_GUARD) {
+      scrollState.down = 0;
+      scrollState.up = 0;
+      setChromeHidden(false);
+    } else if (delta > 0) {
+      scrollState.down += delta;
+      scrollState.up = 0;
+      if (!state.chromeHidden && scrollState.down >= CHROME_DOWN_STEP && y >= CHROME_HIDE_AFTER) {
+        setChromeHidden(true);
+        scrollState.down = 0;
+      }
+    } else if (delta < 0) {
+      scrollState.up -= delta;
+      scrollState.down = 0;
+      if (state.chromeHidden && scrollState.up >= CHROME_UP_STEP) {
+        setChromeHidden(false);
+        scrollState.up = 0;
+      }
+    }
+    updateTodayJump();
+  }
+
+  function handleScroll() {
+    if (scrollState.ticking) return;
+    scrollState.ticking = true;
+    window.requestAnimationFrame(handleScrollFrame);
+  }
+
+  function jumpToToday() {
+    var plan = Core.getActivePlan(state.db);
+    var target = state.view === 'plan' ? firstTodayTarget(plan) : null;
+    if (!target) return;
+    if (state.collapsedStages[target.stage.id]) {
+      delete state.collapsedStages[target.stage.id];
+      saveUiPreferences();
+      renderAll({ scroll: 'preserve' });
+    }
+    revealChrome();
+    scrollState.suppressUntil = Date.now() + 1500;
+    window.requestAnimationFrame(function () {
+      var row = dom.main.querySelector('.page--plan .goal-row[data-goal-id="' + target.goal.id + '"]');
+      if (!row) {
+        updateTodayJump();
+        return;
+      }
+      var behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+      try {
+        row.scrollIntoView({ behavior: behavior, block: 'center', inline: 'nearest' });
+      } catch (_error) {
+        row.scrollIntoView();
+      }
+      row.classList.remove('is-today-jump');
+      void row.offsetWidth;
+      row.classList.add('is-today-jump');
+      window.clearTimeout(todayHighlightTimer);
+      todayHighlightTimer = window.setTimeout(function () {
+        row.classList.remove('is-today-jump');
+      }, 2200);
+    });
+  }
+
   function showToast(message, tone, actionLabel, onAction, duration) {
     window.clearTimeout(toastTimer);
     dom.toastRegion.innerHTML =
@@ -4656,6 +5437,14 @@ body.is-checking input[data-check-goal] {
     return '<span class="status-note status-note--quiet">' + icon('spark') + '今天没有待完成的小目标</span>';
   }
 
+  function goalLengthTier(text) {
+    var length = String(text || '').replace(/\s+/g, '').length;
+    if (length <= 24) return 'short';
+    if (length <= 60) return 'medium';
+    if (length <= 120) return 'long';
+    return 'xlong';
+  }
+
   function renderHero(plan, progress, options) {
     var mode = options.mode;
     var dueToday = Core.todayPendingForPlan(plan, state.today);
@@ -4676,7 +5465,7 @@ body.is-checking input[data-check-goal] {
         '<span class="hero-label"><span class="hero-label-mark" aria-hidden="true"></span>总目标</span>' +
         '<div class="hero-actions">' + actions + '</div>' +
       '</div>' +
-      '<h2 class="goal-statement">' + esc(plan.totalGoal) + '</h2>' +
+      '<h2 class="goal-statement" data-goal-length="' + goalLengthTier(plan.totalGoal) + '">' + esc(plan.totalGoal) + '</h2>' +
       '<div class="hero-progress">' +
         renderStairMeter(progress) +
         '<div class="progress-copy">' + progressCopy + '</div>' +
@@ -4781,6 +5570,20 @@ body.is-checking input[data-check-goal] {
     return tag;
   }
 
+  function stageHasPendingToday(stage) {
+    return stage.dailyGoals.some(function (goal) {
+      return goal.status === 'pending' && goal.dueDate <= state.today;
+    });
+  }
+
+  function isStageCollapsed(stage, mode) {
+    if (state.collapsedStages[stage.id]) return true;
+    if (mode === 'plan' && state.focusToday) {
+      return !state.expandedStages[stage.id] && !stageHasPendingToday(stage);
+    }
+    return false;
+  }
+
   function renderDailyRow(plan, stage, goal, options) {
     var complete = goal.status === 'completed';
     var lit = options.mode === 'completion' && complete;
@@ -4829,12 +5632,22 @@ body.is-checking input[data-check-goal] {
       ? '<button type="button" class="add-daily" data-action="add-daily" data-stage-id="' + esc(stage.id) + '">' +
           icon('plus') + '<span>添加小目标</span></button>'
       : '';
+    var collapsed = isStageCollapsed(stage, mode);
+    var bodyId = 'stage-body-' + stage.id;
+    var toggleLabel = (collapsed ? '展开' : '折叠') + stageOrdinal(index) + '：' + stage.title;
 
-    return '<section class="stage' + (lit ? ' is-lit' : '') + '"' + style + ' data-stage-id="' + esc(stage.id) + '">' +
+    return '<section class="stage' + (lit ? ' is-lit' : '') + (collapsed ? ' is-collapsed' : '') + '"' + style + ' data-stage-id="' + esc(stage.id) + '">' +
       '<header class="stage-head">' +
         '<div class="stage-heading">' +
-          '<span class="stage-ordinal">' + stageOrdinal(index) + '</span>' +
-          '<h3 class="stage-title">' + esc(stage.title) + '</h3>' +
+          '<button type="button" class="stage-toggle" data-action="toggle-stage" data-stage-id="' + esc(stage.id) +
+            '" aria-expanded="' + (collapsed ? 'false' : 'true') + '" aria-controls="' + esc(bodyId) +
+            '" aria-label="' + esc(toggleLabel) + '" title="' + (collapsed ? '展开小目标' : '折叠小目标') + '">' +
+            icon('triangle') +
+          '</button>' +
+          '<div class="stage-heading-text">' +
+            '<span class="stage-ordinal">' + stageOrdinal(index) + '</span>' +
+            '<h3 class="stage-title">' + esc(stage.title) + '</h3>' +
+          '</div>' +
         '</div>' +
         '<div class="stage-tools">' +
           '<span class="stage-count">' + countLabel + '</span>' +
@@ -4843,8 +5656,10 @@ body.is-checking input[data-check-goal] {
             icon('edit') + '</button>' +
         '</div>' +
       '</header>' +
-      (rows ? '<ul class="daily-list">' + rows + '</ul>' : emptyNote) +
-      addButton +
+      '<div class="stage-body" id="' + esc(bodyId) + '">' +
+        (rows ? '<ul class="daily-list">' + rows + '</ul>' : emptyNote) +
+        addButton +
+      '</div>' +
     '</section>';
   }
 
@@ -4878,7 +5693,18 @@ body.is-checking input[data-check-goal] {
         return { stage: stage, index: index, progress: Core.stageProgress(stage) };
       }).filter(function (entry) { return !entry.progress.isComplete; });
       if (visible.length > 0) {
-        html += '<div class="stage-board">' + visible.map(function (entry) {
+        var collapsedCount = visible.filter(function (entry) {
+          return isStageCollapsed(entry.stage, 'plan');
+        }).length;
+        var stageBar = '<div class="stage-board-bar">' +
+          '<span class="stage-board-summary">' + visible.length + ' 个阶段' +
+            (collapsedCount > 0 ? ' · 已折叠 ' + collapsedCount : '') + '</span>' +
+          '<div class="stage-board-actions" role="group" aria-label="阶段展开与折叠">' +
+            '<button type="button" class="stage-board-action" data-action="collapse-all-stages"' + (collapsedCount === visible.length ? ' disabled' : '') + '>全部折叠</button>' +
+            '<button type="button" class="stage-board-action" data-action="expand-all-stages"' + (collapsedCount === 0 ? ' disabled' : '') + '>全部展开</button>' +
+          '</div>' +
+        '</div>';
+        html += '<div class="stage-board">' + stageBar + visible.map(function (entry) {
           return renderStage(plan, entry.stage, entry.index, { mode: 'plan' });
         }).join('') + '</div>';
       }
@@ -4936,6 +5762,14 @@ body.is-checking input[data-check-goal] {
     '</button>';
   }
 
+  function fontOptionsHtml(selectedId) {
+    return FONT_ORDER.map(function (id) {
+      var item = FONT_LIBRARY[id];
+      var label = id === 'system' ? '系统默认' : item.label + ' · ' + item.style;
+      return '<option value="' + id + '"' + (id === selectedId ? ' selected' : '') + '>' + esc(label) + '</option>';
+    }).join('');
+  }
+
   function renderProfileView() {
     var plans = state.db.plans;
     var completed = 0;
@@ -4953,6 +5787,18 @@ body.is-checking input[data-check-goal] {
       ? '最近保存在 ' + formatIsoStamp(backup.savedAt, true) + (backup.reason ? '，' + backup.reason : '')
       : '导入、删除或清空之前会自动留下备份';
     var hasPlans = plans.length > 0;
+    var currentFont = FONT_SIZES[state.fontSize] || FONT_SIZES.standard;
+    var fontButtons = FONT_SIZE_ORDER.map(function (sizeId) {
+      var active = sizeId === state.fontSize;
+      return '<button type="button" class="font-size-option' + (active ? ' is-active' : '') +
+        '" data-action="set-font-size" data-font-size="' + sizeId + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+        FONT_SIZES[sizeId].label + '</button>';
+    }).join('');
+    var titleFontOptions = fontOptionsHtml(state.titleFont);
+    var bodyFontOptions = fontOptionsHtml(state.bodyFont);
+    var fontLoading = !!(state.fontLoading.title || state.fontLoading.body);
+    var titleFontItem = FONT_LIBRARY[state.titleFont] || FONT_LIBRARY.system;
+    var bodyFontItem = FONT_LIBRARY[state.bodyFont] || FONT_LIBRARY.system;
     var dataRows = [
       actionRow({ action: 'export-data', icon: 'download', title: '导出全部数据', subtitle: hasPlans ? '下载一个 JSON 备份文件' : '还没有可导出的课题', disabled: !hasPlans }),
       actionRow({ action: 'copy-data', icon: 'copy', title: '复制全部数据', subtitle: hasPlans ? '复制成 JSON，可直接粘贴到对话里交给助手编辑' : '还没有可复制的课题', disabled: !hasPlans }),
@@ -4972,6 +5818,49 @@ body.is-checking input[data-check-goal] {
         '<div class="ledger-item"><span>今日待完成</span><strong' + (due > 0 ? ' class="is-hot"' : '') + '>' + due + '</strong></div>' +
         '<div class="ledger-item"><span>已点亮小目标</span><strong>' + completed + '</strong></div>' +
         '<div class="ledger-item"><span>进行中课题</span><strong>' + inProgress + '</strong></div>' +
+      '</section>' +
+      '<section class="profile-section" aria-labelledby="displaySettingsTitle">' +
+        '<header class="section-head"><h2 id="displaySettingsTitle">显示</h2><p>字号与字体都立即生效，并记住在这台设备上。</p></header>' +
+        '<div class="preference-card">' +
+          '<div class="preference-head"><strong>字体大小</strong><span data-font-size-status>当前：' + esc(currentFont.label) + '</span></div>' +
+          '<div class="font-size-picker" role="group" aria-label="字体大小">' + fontButtons + '</div>' +
+          '<p class="preference-note">' + icon('info') + '<span>调整的是整个手账的文字大小。总目标较长时会自动缩小字号，不占满屏幕。</span></p>' +
+          '<div class="preference-divider"></div>' +
+          '<div class="preference-head"><strong>字体风格</strong><span id="fontLoadStatus" role="status">' +
+            (fontLoading ? '正在加载字体…' : '标题与正文可分别选择') + '</span></div>' +
+          '<div class="font-select-grid">' +
+            '<label class="font-select-field"><span>标题字体</span>' +
+              '<select class="font-select" data-font-role="title" aria-label="标题字体">' + titleFontOptions + '</select>' +
+            '</label>' +
+            '<label class="font-select-field"><span>正文字体</span>' +
+              '<select class="font-select" data-font-role="body" aria-label="正文字体">' + bodyFontOptions + '</select>' +
+            '</label>' +
+          '</div>' +
+          '<div class="font-preview" aria-live="polite">' +
+            '<div class="font-preview-row"><span class="font-preview-label">标题预览</span>' +
+              '<p class="font-preview-title">拾级而上，把大课题拆成今天的一小步。</p></div>' +
+            '<div class="font-preview-row"><span class="font-preview-label">正文预览</span>' +
+              '<p class="font-preview-body">第1天｜正负数、分数、小数、四则运算：能熟练进行基本运算。</p></div>' +
+          '</div>' +
+          '<p class="preference-note">' + icon('info') + '<span>当前标题：' + esc(titleFontItem.label) +
+            '；正文：' + esc(bodyFontItem.label) + '。毛笔、行书和圆体更适合标题；正文推荐思源黑体、思源宋体或霞鹜文楷。字体按需加载，首次使用会稍等。</span></p>' +
+        '</div>' +
+      '</section>' +
+      '<section class="profile-section" aria-labelledby="readingSettingsTitle">' +
+        '<header class="section-head"><h2 id="readingSettingsTitle">阅读</h2><p>减少干扰，把注意力留给正在看的内容。</p></header>' +
+        '<div class="preference-card preference-card--compact">' +
+          '<label class="switch-row">' +
+            '<span class="switch-copy"><strong>滚动时隐藏顶栏和底栏</strong><span>在计划和完成页向下滚动时收起，上滑立即恢复。</span></span>' +
+            '<input type="checkbox" class="switch-input" data-setting="hideChrome"' + (state.hideChromeOnScroll ? ' checked' : '') + '>' +
+            '<span class="switch-ui" aria-hidden="true"></span>' +
+          '</label>' +
+          '<div class="preference-divider"></div>' +
+          '<label class="switch-row">' +
+            '<span class="switch-copy"><strong>只看今天的阶段</strong><span>打开计划时只展开有今日待办的阶段，其余先收起；仍可手动展开。</span></span>' +
+            '<input type="checkbox" class="switch-input" data-setting="focusToday"' + (state.focusToday ? ' checked' : '') + '>' +
+            '<span class="switch-ui" aria-hidden="true"></span>' +
+          '</label>' +
+        '</div>' +
       '</section>' +
       '<section class="profile-section">' +
         '<header class="section-head"><h2>数据与备份</h2><p>导出的 JSON 可以发给我修改，再导入回来。</p></header>' +
@@ -5023,6 +5912,14 @@ body.is-checking input[data-check-goal] {
     if (opts.focusAfterCheck && typeof opts.checkStageId === 'string') {
       restoreFocusAfterCheck(opts.checkStageId);
     }
+    if (opts.showChrome || !chromeCanHide()) {
+      setChromeHidden(false);
+      scrollState.suppressUntil = 0;
+    }
+    scrollState.lastY = window.scrollY || 0;
+    scrollState.down = 0;
+    scrollState.up = 0;
+    updateTodayJump();
   }
 
   function restoreFocusAfterCheck(stageId) {
@@ -5059,6 +5956,7 @@ body.is-checking input[data-check-goal] {
   }
 
   function showSheet(config) {
+    revealChrome();
     var content = dom.sheetContent;
     content.classList.toggle('sheet--wide', !!config.wide);
     content.innerHTML =
@@ -6336,7 +7234,7 @@ body.is-checking input[data-check-goal] {
   function setView(view) {
     if (view !== 'plan' && view !== 'completion' && view !== 'profile') return;
     state.view = view;
-    renderAll({ scroll: 'top' });
+    renderAll({ scroll: 'top', showChrome: true });
     window.requestAnimationFrame(function () {
       try {
         dom.main.focus({ preventScroll: true });
@@ -6351,7 +7249,125 @@ body.is-checking input[data-check-goal] {
     if (!plan) return;
     state.db.activePlanId = plan.id;
     persist();
-    renderAll({ scroll: 'top', scrollTab: true, focusActiveTab: true });
+    renderAll({ scroll: 'top', showChrome: true, scrollTab: true, focusActiveTab: true });
+  }
+
+  function setFontSize(sizeId) {
+    if (!FONT_SIZES[sizeId] || state.fontSize === sizeId) return;
+    state.fontSize = sizeId;
+    applyFontSize();
+    saveUiPreferences();
+    renderAll({ scroll: 'preserve' });
+    showToast('字体大小已设为「' + FONT_SIZES[sizeId].label + '」。');
+  }
+
+  function setFontChoice(role, fontId) {
+    if (role !== 'title' && role !== 'body') return;
+    if (!FONT_LIBRARY[fontId]) return;
+    var valueKey = role === 'title' ? 'titleFont' : 'bodyFont';
+    var label = role === 'title' ? '标题' : '正文';
+    var previous = state[valueKey];
+    if (previous === fontId && !state.fontLoading[role]) return;
+    var sequence = ++fontRequestSeq[role];
+    state[valueKey] = fontId;
+    state.fontLoading[role] = fontId === 'system' ? null : fontId;
+    applyFontChoice(role);
+    saveUiPreferences();
+    renderAll({ scroll: 'preserve' });
+    if (fontId === 'system') {
+      showToast(label + '字体已恢复为系统默认。');
+      return;
+    }
+    ensureFontStylesheet(fontId, function (ok) {
+      if (sequence !== fontRequestSeq[role]) return;
+      state.fontLoading[role] = null;
+      if (!ok && state[valueKey] === fontId) {
+        state[valueKey] = previous;
+        applyFontChoice(role);
+        saveUiPreferences();
+      }
+      if (state.view === 'profile') renderAll({ scroll: 'preserve' });
+      if (ok) showToast(label + '字体已切换为「' + FONT_LIBRARY[fontId].label + '」。');
+      else showToast('字体加载失败，已保留原来的字体。请检查网络后重试。', 'danger');
+    });
+  }
+
+  function handlePreferenceToggle(input) {
+    var setting = input.dataset.setting;
+    if (setting === 'hideChrome') {
+      state.hideChromeOnScroll = input.checked;
+      saveUiPreferences();
+      renderAll({ scroll: 'preserve', showChrome: true });
+      showToast(input.checked ? '已开启：向下滚动时隐藏顶栏和底栏。' : '已关闭滚动隐藏，顶栏和底栏会一直显示。');
+    } else if (setting === 'focusToday') {
+      state.focusToday = input.checked;
+      state.expandedStages = {};
+      saveUiPreferences();
+      renderAll({ scroll: 'preserve', showChrome: true });
+      showToast(input.checked ? '已开启：计划页只展开有今日待办的阶段。' : '已关闭：按各阶段的手动折叠状态显示。');
+    }
+  }
+
+  function updateStageBoardBar() {
+    if (state.view !== 'plan') return;
+    var bar = dom.main.querySelector('.stage-board-bar');
+    var plan = Core.getActivePlan(state.db);
+    if (!bar || !plan) return;
+    var visible = plan.stages.filter(function (stage) { return !Core.stageProgress(stage).isComplete; });
+    var collapsedCount = visible.filter(function (stage) { return isStageCollapsed(stage, 'plan'); }).length;
+    var summary = bar.querySelector('.stage-board-summary');
+    if (summary) summary.textContent = visible.length + ' 个阶段' + (collapsedCount > 0 ? ' · 已折叠 ' + collapsedCount : '');
+    var collapseButton = bar.querySelector('[data-action="collapse-all-stages"]');
+    var expandButton = bar.querySelector('[data-action="expand-all-stages"]');
+    if (collapseButton) collapseButton.disabled = collapsedCount === visible.length;
+    if (expandButton) expandButton.disabled = collapsedCount === 0;
+  }
+
+  function setAllStagesCollapsed(collapsed) {
+    var plan = Core.getActivePlan(state.db);
+    if (!plan) return;
+    plan.stages.forEach(function (stage) {
+      if (collapsed) {
+        state.collapsedStages[stage.id] = true;
+        delete state.expandedStages[stage.id];
+      } else {
+        delete state.collapsedStages[stage.id];
+        if (state.focusToday) state.expandedStages[stage.id] = true;
+        else delete state.expandedStages[stage.id];
+      }
+    });
+    saveUiPreferences();
+    renderAll({ scroll: 'preserve' });
+  }
+
+  function toggleStage(trigger) {
+    var stageElement = trigger.closest('.stage');
+    if (!stageElement) return;
+    var stageId = trigger.dataset.stageId || stageElement.dataset.stageId;
+    if (!stageId) return;
+    var collapsed = !stageElement.classList.contains('is-collapsed');
+    stageElement.classList.toggle('is-collapsed', collapsed);
+    trigger.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    trigger.title = collapsed ? '展开小目标' : '折叠小目标';
+    var plan = Core.getActivePlan(state.db);
+    var stage = plan ? Core.findStage(plan, stageId) : null;
+    if (stage) {
+      var index = plan.stages.indexOf(stage);
+      trigger.setAttribute('aria-label', (collapsed ? '展开' : '折叠') + stageOrdinal(index) + '：' + stage.title);
+    }
+    if (collapsed) {
+      state.collapsedStages[stageId] = true;
+      delete state.expandedStages[stageId];
+    } else {
+      delete state.collapsedStages[stageId];
+      if (state.view === 'plan' && state.focusToday && stage && !stageHasPendingToday(stage)) {
+        state.expandedStages[stageId] = true;
+      } else {
+        delete state.expandedStages[stageId];
+      }
+    }
+    saveUiPreferences();
+    updateStageBoardBar();
   }
 
   function handleDocumentClick(event) {
@@ -6362,6 +7378,11 @@ body.is-checking input[data-check-goal] {
     var plan = Core.getActivePlan(state.db);
     if (action === 'set-view') setView(trigger.dataset.view);
     else if (action === 'switch-plan') switchPlan(trigger.dataset.planId);
+    else if (action === 'set-font-size') setFontSize(trigger.dataset.fontSize);
+    else if (action === 'toggle-stage') toggleStage(trigger);
+    else if (action === 'collapse-all-stages') setAllStagesCollapsed(true);
+    else if (action === 'expand-all-stages') setAllStagesCollapsed(false);
+    else if (action === 'jump-today') jumpToToday();
     else if (action === 'new-plan') openPlanForm('add');
     else if (action === 'edit-plan' && plan) openPlanForm('edit', plan.id);
     else if (action === 'add-stage' && plan) requestAddStage(plan.id);
@@ -6380,6 +7401,16 @@ body.is-checking input[data-check-goal] {
 
   function handleDocumentChange(event) {
     if (!(event.target instanceof Element)) return;
+    var fontSelect = event.target.closest('select[data-font-role]');
+    if (fontSelect) {
+      setFontChoice(fontSelect.dataset.fontRole, fontSelect.value);
+      return;
+    }
+    var settingInput = event.target.closest('input[data-setting]');
+    if (settingInput) {
+      handlePreferenceToggle(settingInput);
+      return;
+    }
     var input = event.target.closest('input[data-check-goal]');
     if (!input) return;
     if (!input.checked) {
@@ -6413,6 +7444,9 @@ body.is-checking input[data-check-goal] {
   }
 
   function cacheDom() {
+    dom.appHeader = document.getElementById('appHeader');
+    dom.bottomNav = document.getElementById('bottomNav');
+    dom.todayJump = document.getElementById('todayJump');
     dom.headerDate = document.getElementById('headerDate');
     dom.planTabsWrap = document.getElementById('planTabsWrap');
     dom.planTabs = document.getElementById('planTabs');
@@ -6431,6 +7465,10 @@ body.is-checking input[data-check-goal] {
   function bindEvents() {
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('change', handleDocumentChange);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('focusin', function (event) {
+      if (event.target instanceof Element && event.target.closest('.app-header, .bottom-nav')) revealChrome();
+    });
     dom.importFileInput.addEventListener('change', handleImportFile);
     dom.sheet.addEventListener('click', function (event) {
       if (event.target === dom.sheet) closeSheet();
@@ -6452,6 +7490,7 @@ body.is-checking input[data-check-goal] {
 
   function boot() {
     cacheDom();
+    loadUiPreferences();
     bindEvents();
     var loaded = loadDatabaseFromStorage();
     state.db = loaded.db;

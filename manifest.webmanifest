@@ -1,0 +1,27 @@
+{
+  "name": "拾级 · 课题目标手账",
+  "short_name": "拾级",
+  "description": "定下总目标，拆成阶段与每天的小目标。每完成一件，它就从计划里消失，在完成页亮起来。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#EDF3EE",
+  "theme_color": "#EAF1EC",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

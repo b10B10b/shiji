@@ -1,0 +1,6485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EAF1EC">
+  <meta name="description" content="拾级：一个只存在你浏览器里的课题目标手账。定下总目标，拆成阶段与每天的一小步。">
+  <title>拾级</title>
+  <link id="favicon" rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+/* ============================================================
+   拾级 · 课题目标手账
+   A quiet, mobile-first goal ledger.
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+html {
+  min-height: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  touch-action: manipulation;
+  scroll-padding-top: 108px;
+  scroll-padding-bottom: calc(118px + env(safe-area-inset-bottom));
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--outer-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+
+  --font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --font-body: "HarmonyOS Sans SC", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --ease: cubic-bezier(.22, .75, .3, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  --outer-bg: #DDE9E3;
+  --bg: #EDF3EE;
+  --surface: #FBFCF8;
+  --surface-2: #F0F5F0;
+  --surface-3: #E5EFE9;
+  --ink: #15343B;
+  --ink-2: #405B60;
+  --ink-3: #52696C;
+  --ink-faint: #5D7375;
+  --line: #D3DFD8;
+  --line-soft: #E3ECE6;
+  --line-strong: #B4C7BE;
+  --primary: #0C6A5D;
+  --primary-strong: #085449;
+  --primary-soft: #DDEEE7;
+  --primary-ink: #F8FCF8;
+  --primary-shadow: rgba(12, 106, 93, .2);
+  --accent: #D94F36;
+  --accent-soft: #F9E6DF;
+  --accent-ink: #A43623;
+  --gold: #E4AD3F;
+  --gold-strong: #C99324;
+  --gold-soft: #F8EAC7;
+  --gold-ink: #654A12;
+  --danger: #B83B2A;
+  --danger-bg: #B83B2A;
+  --danger-ink: #FFF9F5;
+  --danger-soft: #FAE7E1;
+  --focus: #0C6A5D;
+  --focus-ring: rgba(12, 106, 93, .28);
+  --grid: rgba(21, 75, 68, .055);
+  --header-bg: rgba(237, 243, 238, .9);
+  --nav-bg: rgba(251, 252, 248, .94);
+  --input-bg: #F6FAF6;
+  --check-border: #A3B8AE;
+  --meter-track: #DCE8E1;
+  --meter-fill-low: #0C6055;
+  --meter-fill-high: #45A88F;
+  --toast-bg: #15343B;
+  --toast-ink: #F7FAF5;
+  --toast-border: rgba(255, 255, 255, .12);
+  --toast-action: #F2C766;
+  --overlay-backdrop: rgba(9, 26, 28, .52);
+  --shadow-soft: 0 8px 24px rgba(18, 55, 49, .06);
+  --shadow: 0 18px 46px rgba(18, 55, 49, .1);
+  --button-shadow: 0 6px 16px rgba(12, 106, 93, .18);
+  --completion-idle-ink: #9BB2B0;
+  --completion-idle-soft: #86A1A1;
+  --completion-idle-line: #34505A;
+  --completion-idle-tag: #1A373F;
+  --completion-lit-title: #FFF3D1;
+  --completion-lit-ink: #F2C35A;
+  --completion-lit-soft: #D7B873;
+  color-scheme: light;
+}
+
+body[data-theme="night"] {
+  --outer-bg: #071418;
+  --bg: #0F2229;
+  --surface: #152E36;
+  --surface-2: #1A373F;
+  --surface-3: #21424B;
+  --ink: #EAF1EC;
+  --ink-2: #B9CAC7;
+  --ink-3: #8DA6A7;
+  --ink-faint: #7F9B9C;
+  --line: #294650;
+  --line-soft: #223E47;
+  --line-strong: #3A5A64;
+  --primary: #F2C35A;
+  --primary-strong: #FFD676;
+  --primary-soft: rgba(242, 195, 90, .12);
+  --primary-ink: #13262B;
+  --primary-shadow: rgba(242, 195, 90, .13);
+  --accent: #FF7A61;
+  --accent-soft: rgba(255, 122, 97, .13);
+  --accent-ink: #FFB6A8;
+  --gold: #F2C35A;
+  --gold-strong: #FFD777;
+  --gold-soft: rgba(242, 195, 90, .13);
+  --gold-ink: #F7DD9B;
+  --danger: #FF917D;
+  --danger-bg: #FF917D;
+  --danger-ink: #2C100A;
+  --danger-soft: rgba(255, 145, 125, .13);
+  --focus: #FFE08D;
+  --focus-ring: rgba(255, 224, 141, .28);
+  --grid: rgba(220, 235, 211, .035);
+  --header-bg: rgba(15, 34, 41, .9);
+  --nav-bg: rgba(21, 45, 53, .94);
+  --input-bg: #10262D;
+  --check-border: #547078;
+  --meter-track: #29454D;
+  --meter-fill-low: #BE8A24;
+  --meter-fill-high: #FFE19A;
+  --toast-bg: #F5F0E3;
+  --toast-ink: #15343B;
+  --toast-border: rgba(255, 255, 255, .12);
+  --toast-action: #0C6A5D;
+  --overlay-backdrop: rgba(3, 10, 12, .66);
+  --shadow-soft: 0 10px 26px rgba(0, 0, 0, .18);
+  --shadow: 0 20px 50px rgba(0, 0, 0, .28);
+  --button-shadow: 0 6px 16px rgba(242, 195, 90, .14);
+  --completion-idle-ink: #9BB2B0;
+  --completion-idle-soft: #86A1A1;
+  --completion-idle-line: #34505A;
+  --completion-idle-tag: #1A373F;
+  --completion-lit-title: #FFF3D1;
+  --completion-lit-ink: #F2C35A;
+  --completion-lit-soft: #D7B873;
+  color-scheme: dark;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button, input, textarea, select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+
+.icon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+  vertical-align: -.2em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: 120;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 650;
+  transform: translateY(-160%);
+  transition: transform .16s ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  position: relative;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: -1px -1px;
+  color: var(--ink);
+  transition: background-color .28s ease, color .28s ease;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(16px) saturate(1.1);
+  backdrop-filter: blur(16px) saturate(1.1);
+  transition: background-color .28s ease, border-color .28s ease;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 9px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--primary-ink);
+  box-shadow: 0 7px 16px rgba(20, 52, 59, .16);
+  transition: background-color .28s ease, color .28s ease;
+}
+
+body[data-theme="night"] .brand-mark {
+  background: var(--gold);
+  color: #10252B;
+  box-shadow: 0 7px 18px rgba(0, 0, 0, .28);
+}
+
+.brand-mark svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.52rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  color: var(--ink);
+}
+
+.brand-sub {
+  margin-top: 4px;
+  font-size: .68rem;
+  letter-spacing: .12em;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+
+.header-date {
+  flex: none;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.plan-tabs-wrap {
+  padding: 0 0 10px;
+}
+
+.plan-tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 2px 18px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 18px;
+  overscroll-behavior-x: contain;
+}
+
+.plan-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.plan-tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  max-width: min(62vw, 200px);
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.3;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .12s ease;
+}
+
+.plan-tab:active {
+  transform: scale(.98);
+}
+
+.plan-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plan-tab.is-active {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-ink);
+  box-shadow: 0 5px 15px var(--primary-shadow);
+}
+
+.plan-tab.is-complete:not(.is-active) {
+  border-color: var(--gold);
+  color: var(--gold-ink);
+}
+
+.plan-tab-lit {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.plan-tab.is-active .plan-tab-lit {
+  background: var(--primary-ink);
+  box-shadow: none;
+  opacity: .9;
+}
+
+.plan-tab--add {
+  border-style: dashed;
+  color: var(--ink-2);
+  background: transparent;
+  padding-inline: 11px;
+  gap: 2px;
+}
+
+.plan-tab--add .icon {
+  width: 14px;
+  height: 14px;
+}
+
+@media (hover: hover) {
+  .plan-tab:not(.is-active):hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+}
+
+.main {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 16px calc(112px + env(safe-area-inset-bottom));
+  outline: none;
+  min-height: 60vh;
+}
+
+.main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -3px;
+  border-radius: 22px;
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(calc(100vw - 24px), 420px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: var(--nav-bg);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  transition: background-color .28s ease, border-color .28s ease;
+}
+
+.nav-button {
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 5px 6px 3px;
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: .7rem;
+  font-weight: 650;
+  line-height: 1.25;
+  transition: background-color .18s ease, color .18s ease, transform .12s ease;
+}
+
+.nav-button:active {
+  transform: scale(.97);
+}
+
+.nav-button.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+
+.nav-icon svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-dot {
+  position: absolute;
+  top: -1px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--nav-bg), 0 0 0 4px rgba(217, 79, 54, .1);
+  animation: dot-pop .28s var(--ease-out) both;
+}
+
+.nav-label {
+  display: block;
+  margin-top: 1px;
+}
+
+@media (hover: hover) {
+  .nav-button:not(.is-active):hover {
+    color: var(--ink-2);
+    background: var(--surface-2);
+  }
+}
+
+/* ---------- toast and moment ---------- */
+
+.toast-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 75;
+  width: min(calc(100vw - 28px), 440px);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 11px 12px 11px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--toast-border);
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .24);
+  font-size: .86rem;
+  line-height: 1.5;
+  animation: toast-in .26s var(--ease-out) both;
+}
+
+.toast--gold {
+  border-color: rgba(228, 173, 63, .62);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .24), 0 0 0 3px rgba(228, 173, 63, .1);
+}
+
+.toast--danger {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  border-color: transparent;
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-action {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--toast-action);
+  padding: 7px 6px;
+  min-height: 36px;
+  font-weight: 750;
+  font-size: .85rem;
+  letter-spacing: .02em;
+  border-radius: 10px;
+}
+
+.toast-action:hover {
+  text-decoration: underline;
+}
+
+.summit-moment {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  pointer-events: none;
+  animation: moment-fade 1.9s ease both;
+}
+
+.summit-moment__halo {
+  position: absolute;
+  width: min(84vw, 340px);
+  height: min(84vw, 340px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(228, 173, 63, .36), rgba(228, 173, 63, .12) 45%, transparent 70%);
+  animation: halo-pulse 1.9s ease-out both;
+}
+
+.summit-moment__seal {
+  position: relative;
+  width: 94px;
+  height: 116px;
+  display: grid;
+  place-items: center;
+  padding: 12px 8px;
+  border: 2px solid var(--accent);
+  border-radius: 20px 20px 20px 7px;
+  background: rgba(251, 252, 248, .94);
+  color: var(--accent);
+  box-shadow: 0 20px 44px rgba(10, 40, 38, .22), inset 0 0 0 4px rgba(217, 79, 54, .1);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  transform: rotate(-5deg);
+  animation: seal-stamp .58s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.summit-moment__text {
+  position: relative;
+  padding: 7px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: .9rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-soft);
+}
+
+.summit-moment.is-static,
+.summit-moment.is-static .summit-moment__halo,
+.summit-moment.is-static .summit-moment__seal {
+  animation: none;
+}
+
+/* ---------- buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 10px 17px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .12s ease, box-shadow .18s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+  box-shadow: 0 6px 16px var(--primary-shadow);
+}
+
+.btn-primary:hover {
+  background: var(--primary-strong);
+}
+
+.btn-ghost {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+}
+
+.btn-danger:hover {
+  filter: brightness(.95);
+}
+
+.btn-danger-ghost {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger-ghost:hover {
+  background: var(--danger-soft);
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #182A27;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .16);
+}
+
+.btn-gold:hover {
+  background: var(--gold-strong);
+}
+
+.btn-on-dark-ghost {
+  border-color: rgba(255, 255, 255, .26);
+  color: #F7F8EF;
+  background: rgba(255, 255, 255, .04);
+}
+
+.btn-on-dark-ghost:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+.btn-small {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: .82rem;
+}
+
+.btn-large {
+  min-height: 52px;
+  padding: 13px 22px;
+  font-size: .96rem;
+}
+
+.icon-button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.icon-button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.icon-button .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.icon-button--small {
+  width: 40px;
+  height: 40px;
+}
+
+.icon-button--small .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ---------- welcome ---------- */
+
+.welcome {
+  padding: 8px 3px 16px;
+}
+
+.welcome-art-wrap {
+  max-width: 370px;
+  margin: 2px auto 8px;
+  color: var(--ink);
+}
+
+.welcome-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.welcome h1 {
+  margin: 6px 0 14px;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 8.8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: .005em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.welcome-lead {
+  margin: 0 0 22px;
+  max-width: 30em;
+  font-size: .98rem;
+  line-height: 1.82;
+  color: var(--ink-2);
+}
+
+.welcome-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.welcome-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 0;
+  font-size: .78rem;
+  line-height: 1.6;
+  color: var(--ink-3);
+}
+
+.welcome-foot .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- plan page ---------- */
+
+.goal-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 17px 18px 17px 22px;
+  border: 1px solid var(--line);
+  border-radius: 28px 28px 28px 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+.goal-hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 23px;
+  bottom: 23px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(to bottom, var(--primary), var(--gold) 72%, transparent);
+}
+
+.page--completion .goal-hero:not(.is-lit)::before {
+  background: linear-gradient(to bottom, var(--completion-idle-line), transparent);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hero-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--primary);
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+
+.hero-label-mark {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex: none;
+  background: var(--accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: -5px;
+}
+
+.hero-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: .77rem;
+  font-weight: 650;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.hero-action:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.hero-action .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.goal-statement {
+  margin: 8px 0 17px;
+  max-width: 19em;
+  font-family: var(--font-display);
+  font-size: clamp(1.72rem, 6.5vw, 2.72rem);
+  font-weight: 700;
+  line-height: 1.34;
+  letter-spacing: .002em;
+  color: var(--ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.hero-progress {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.stair-meter {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 40px;
+  flex: none;
+}
+
+.stair-meter__bar {
+  position: relative;
+  display: block;
+  width: 7px;
+  height: var(--bar-height);
+  overflow: hidden;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--meter-track);
+}
+
+.stair-meter__bar > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: block;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(to top, var(--meter-fill-low), var(--meter-fill-high));
+  transition: height .34s var(--ease);
+}
+
+.progress-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.1;
+}
+
+.progress-copy strong {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.progress-sep {
+  margin: 0 1px;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.progress-copy > span {
+  margin-top: 5px;
+  font-size: .76rem;
+  color: var(--ink-3);
+  font-weight: 550;
+}
+
+.hero-status {
+  margin-top: 14px;
+}
+
+.status-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 16px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.status-note .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.status-note--done {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.status-note--leave {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.status-note--today {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
+.status-note--quiet {
+  color: var(--ink-3);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(217, 79, 54, .14);
+}
+
+/* upcoming leaves */
+
+.leave-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.leave-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  color: var(--ink-3);
+  font-size: .78rem;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.leave-note .icon {
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+/* active leave */
+
+.leave-pause {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px 24px 24px 9px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.leave-pause__icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.leave-pause__icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.leave-pause__copy {
+  min-width: 0;
+}
+
+.leave-chip {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: .71rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.leave-pause h2 {
+  margin: 9px 0 5px;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.leave-pause__reason {
+  margin: 0 0 8px;
+  font-size: .92rem;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.leave-pause__dates {
+  margin: 0;
+  font-size: .79rem;
+  line-height: 1.65;
+  color: var(--ink-3);
+}
+
+/* summit */
+
+.summit-card {
+  position: relative;
+  overflow: hidden;
+  padding: 21px 20px 20px;
+  border-radius: 30px 30px 30px 11px;
+  color: #F8F8EF;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(242, 200, 104, .18), transparent 34%),
+    linear-gradient(135deg, #0D3739 0%, #0D554D 55%, #0B6759 100%);
+  box-shadow: 0 20px 46px rgba(11, 57, 55, .24);
+}
+
+.summit-card::after {
+  content: "";
+  position: absolute;
+  right: -24px;
+  bottom: -50px;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(242, 200, 104, .16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 26px rgba(242, 200, 104, .05), 0 0 0 52px rgba(242, 200, 104, .028);
+  pointer-events: none;
+}
+
+.summit-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.summit-kicker {
+  color: #F0C25A;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+
+.summit-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 250, 236, .8);
+  font-size: .77rem;
+  font-weight: 650;
+}
+
+.summit-edit:hover {
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+}
+
+.summit-edit .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.summit-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 15px;
+}
+
+.summit-copy {
+  min-width: 0;
+}
+
+.summit-copy h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.78rem, 6.6vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #FFF9E8;
+}
+
+.summit-copy p {
+  margin: 0;
+  max-width: 20em;
+  color: rgba(244, 247, 235, .82);
+  font-size: .88rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.summit-seal {
+  flex: none;
+  width: 64px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+  padding: 10px 7px;
+  border: 2px solid #F0C15A;
+  border-radius: 15px 15px 15px 5px;
+  background: rgba(242, 200, 104, .06);
+  box-shadow: inset 0 0 0 3px rgba(242, 200, 104, .14), 0 10px 22px rgba(0, 0, 0, .16);
+  color: #FFE5A1;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  transform: rotate(6deg);
+}
+
+.summit-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 21px;
+}
+
+/* stage board and stages */
+
+.stage-board {
+  margin-top: 14px;
+  padding: 2px 18px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  transition: background-color .28s ease, border-color .28s ease;
+}
+
+.stage {
+  position: relative;
+  padding: 20px 0 10px 22px;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 32px;
+  bottom: 14px;
+  width: 1px;
+  background: var(--line);
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 25px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--primary);
+  border-radius: 3px;
+  background: var(--surface);
+  transform: rotate(45deg);
+  transition: background-color .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+
+.stage:last-child {
+  padding-bottom: 4px;
+}
+
+.stage:last-child::before {
+  bottom: 22px;
+}
+
+.stage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stage-heading {
+  min-width: 0;
+}
+
+.stage-ordinal {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--primary);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+
+.stage-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.sheet-heading h2,
+.detail-title,
+.night-empty h2,
+.summit-copy h2,
+.profile-head h1,
+.leave-pause h2 {
+  text-wrap: balance;
+}
+
+.stage-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.stage-count {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-size: .73rem;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.daily-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.goal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  position: relative;
+}
+
+.goal-row + .goal-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.goal-check {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-left: -9px;
+  cursor: pointer;
+}
+
+.goal-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.goal-check input:focus-visible {
+  outline: none;
+}
+
+.check-box {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.8px solid var(--check-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: transparent;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+.check-box .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+.goal-check:hover .check-box {
+  border-color: var(--primary);
+}
+
+.goal-check input:focus-visible + .check-box {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.goal-check input:checked + .check-box {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+  transform: scale(1.04);
+}
+
+.goal-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+  padding: 8px 2px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.goal-title {
+  color: var(--ink);
+  font-size: .96rem;
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  transition: color .18s ease;
+}
+
+.goal-open:hover .goal-title {
+  color: var(--primary);
+}
+
+.goal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  width: 100%;
+  color: var(--ink-3);
+  font-size: .72rem;
+  line-height: 1.45;
+}
+
+.date-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .71rem;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.date-tag .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.date-tag.is-today {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.date-tag.is-done {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.goal-origin {
+  color: var(--ink-3);
+  font-size: .71rem;
+  line-height: 1.45;
+}
+
+.goal-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 9px 10px 0 10px;
+  border: 1.8px solid var(--completion-idle-line);
+  border-radius: 8px;
+  background: transparent;
+  color: transparent;
+  transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+
+.goal-mark .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+
+.goal-mark.is-lit {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1A2B28;
+  box-shadow: 0 0 0 4px rgba(242, 195, 90, .12), 0 0 18px rgba(242, 195, 90, .2);
+}
+
+.add-daily {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  margin: 4px 0 8px;
+  padding: 7px 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: .8rem;
+  font-weight: 650;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.add-daily:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.add-daily .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.stage-empty-note {
+  margin: 12px 0 6px;
+  color: var(--completion-idle-soft);
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+.add-stage-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: .88rem;
+  font-weight: 650;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.add-stage-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.add-stage-button .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.first-stage-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+}
+
+.first-stage-empty__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.first-stage-empty h3 {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.14rem;
+  color: var(--ink);
+}
+
+.first-stage-empty p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .86rem;
+  line-height: 1.7;
+}
+
+.goal-row.is-leaving {
+  animation: goal-out .3s var(--ease) both;
+  pointer-events: none;
+}
+
+body.is-checking input[data-check-goal] {
+  pointer-events: none;
+}
+
+/* ---------- completion page ---------- */
+
+.page--completion {
+  min-height: 60vh;
+}
+
+.page--completion .stage-board {
+  box-shadow: 0 20px 54px rgba(0, 0, 0, .2);
+}
+
+.page--completion .goal-hero:not(.is-lit) {
+  border-color: var(--line);
+  box-shadow: none;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+}
+
+.page--completion .goal-hero.is-lit {
+  border-color: rgba(242, 195, 90, .38);
+  background:
+    radial-gradient(circle at 92% 12%, rgba(242, 195, 90, .11), transparent 38%),
+    var(--surface);
+  box-shadow: 0 0 0 1px rgba(242, 195, 90, .08), 0 20px 50px rgba(0, 0, 0, .24), 0 0 36px rgba(242, 195, 90, .08);
+}
+
+.page--completion .goal-hero:not(.is-lit) .goal-statement {
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .goal-hero.is-lit .goal-statement {
+  color: var(--completion-lit-title);
+}
+
+.page--completion .goal-hero:not(.is-lit) .hero-label {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .goal-hero.is-lit .hero-label {
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .goal-hero:not(.is-lit) .hero-label-mark {
+  background: var(--completion-idle-soft);
+}
+
+.page--completion .goal-hero:not(.is-lit) .progress-copy strong {
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .goal-hero.is-lit .progress-copy strong {
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .goal-hero:not(.is-lit) .progress-copy > span,
+.page--completion .goal-hero:not(.is-lit) .hero-action {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .goal-hero:not(.is-lit) .progress-sep {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .goal-hero.is-lit .progress-copy > span {
+  color: var(--completion-lit-soft);
+}
+
+.page--completion .goal-hero:not(.is-lit) .stair-meter__bar {
+  background: var(--completion-idle-tag);
+}
+
+.page--completion .status-note {
+  background: rgba(255, 255, 255, .035);
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .status-note--done {
+  background: var(--gold-soft);
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .status-note--today {
+  background: rgba(255, 122, 97, .1);
+  color: var(--accent);
+}
+
+.page--completion .status-note--leave {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.page--completion .goal-hero.is-lit .status-note--done {
+  background: rgba(242, 195, 90, .13);
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .stage {
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .stage::after {
+  border-color: var(--completion-idle-line);
+  background: var(--surface);
+}
+
+.page--completion .stage::before {
+  background: linear-gradient(to bottom, var(--completion-idle-line), transparent);
+}
+
+.page--completion .stage-title {
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .stage-ordinal,
+.page--completion .stage-count {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .stage-count {
+  background: rgba(255, 255, 255, .04);
+}
+
+.page--completion .goal-title {
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .goal-open:hover .goal-title {
+  color: var(--completion-lit-title);
+}
+
+.page--completion .goal-row + .goal-row {
+  border-top-color: var(--line-soft);
+}
+
+.page--completion .date-tag {
+  background: var(--completion-idle-tag);
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .date-tag.is-today {
+  background: rgba(255, 255, 255, .055);
+  color: var(--completion-idle-ink);
+}
+
+.page--completion .goal-origin {
+  color: var(--completion-idle-soft);
+}
+
+.page--completion .stage.is-lit::after {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(242, 195, 90, .11), 0 0 18px rgba(242, 195, 90, .22);
+}
+
+.page--completion .stage.is-lit::before {
+  background: linear-gradient(to bottom, rgba(242, 195, 90, .55), var(--line-soft));
+}
+
+.page--completion .stage.is-lit .stage-title {
+  color: var(--completion-lit-title);
+}
+
+.page--completion .stage.is-lit .stage-ordinal,
+.page--completion .stage.is-lit .stage-count {
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .stage.is-lit .stage-count {
+  background: rgba(242, 195, 90, .1);
+}
+
+.page--completion .goal-row.is-lit .goal-title {
+  color: var(--completion-lit-title);
+}
+
+.page--completion .goal-row.is-lit .goal-origin {
+  color: var(--completion-lit-soft);
+}
+
+.page--completion .date-tag.is-done {
+  background: rgba(242, 195, 90, .13);
+  color: var(--completion-lit-ink);
+}
+
+.page--completion .goal-row.is-lit .goal-open:hover .goal-title {
+  color: var(--primary-strong);
+}
+
+.page--completion .goal-hero.is-lit,
+.page--completion .stage.is-lit,
+.page--completion .goal-row.is-lit {
+  animation: light-up .62s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+.night-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 26px 8px 12px;
+  color: var(--ink-2);
+}
+
+.night-empty__art {
+  width: min(100%, 390px);
+  color: var(--completion-idle-ink);
+  opacity: .92;
+}
+
+.night-empty__art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.night-empty h2 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 6.2vw, 2.0rem);
+  line-height: 1.4;
+  color: var(--completion-idle-ink);
+}
+
+.night-empty p {
+  margin: 0 0 8px;
+  max-width: 26em;
+  color: var(--completion-idle-soft);
+  font-size: .9rem;
+  line-height: 1.8;
+}
+
+.blueprint-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.blueprint-empty p {
+  margin: 0;
+  color: var(--completion-idle-ink);
+  font-size: .9rem;
+  line-height: 1.7;
+}
+
+/* ---------- profile ---------- */
+
+.page--profile {
+  padding-top: 2px;
+}
+
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 2px 2px 18px;
+}
+
+.profile-seal {
+  width: 56px;
+  height: 62px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 17px 17px 17px 6px;
+  background: var(--accent);
+  color: #FFF5E8;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  box-shadow: 0 10px 22px rgba(217, 79, 54, .22);
+  transform: rotate(-2deg);
+}
+
+.profile-head h1 {
+  margin: 0 0 3px;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.profile-head p {
+  margin: 0;
+  max-width: 26em;
+  color: var(--ink-3);
+  font-size: .84rem;
+  line-height: 1.65;
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 23px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.ledger-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 12px;
+  min-width: 0;
+}
+
+.ledger-item + .ledger-item {
+  border-left: 1px solid var(--line-soft);
+}
+
+.ledger-item span {
+  color: var(--ink-3);
+  font-size: .72rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.ledger-item strong {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-item strong.is-hot {
+  color: var(--accent);
+}
+
+.profile-section {
+  margin-bottom: 23px;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 2px 10px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.section-head p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .8rem;
+  line-height: 1.6;
+}
+
+.action-sheet {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+
+.action-row {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition: background-color .16s ease;
+}
+
+.action-row:last-child {
+  border-bottom: 0;
+}
+
+.action-row:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.action-row:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.action-row--danger:not(:disabled) .action-copy strong {
+  color: var(--danger);
+}
+
+.action-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.action-icon.is-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.action-icon .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.action-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.action-copy strong {
+  color: var(--ink);
+  font-size: .91rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.action-copy span {
+  color: var(--ink-3);
+  font-size: .75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.action-chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+
+.action-chevron .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .86rem;
+  line-height: 1.72;
+  box-shadow: var(--shadow-soft);
+}
+
+.info-card--reminder {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(228, 173, 63, .14), transparent 36%),
+    var(--surface);
+}
+
+.info-card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.info-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.info-card-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.info-card-icon .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.info-card-head h3 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  line-height: 1.4;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+  font-size: .69rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.info-fine {
+  color: var(--ink-3);
+  font-size: .76rem !important;
+  line-height: 1.68;
+}
+
+.about-version {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+}
+
+/* ---------- sheets ---------- */
+
+.sheet-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.sheet-dialog[open] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-dialog::backdrop {
+  background: var(--overlay-backdrop);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sheet {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -18px 60px rgba(0, 0, 0, .2);
+  animation: sheet-up .3s var(--ease-out) both;
+}
+
+.sheet--wide {
+  max-width: 700px;
+}
+
+.sheet-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 16px 12px 22px;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.sheet-heading {
+  min-width: 0;
+}
+
+.sheet-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.34rem;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.sheet-subtitle {
+  margin: 5px 0 0;
+  color: var(--ink-3);
+  font-size: .81rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.sheet-close {
+  margin-top: -3px;
+  margin-right: -4px;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 18px 22px;
+  color: var(--ink);
+}
+
+.sheet-body > * + * {
+  margin-top: 14px;
+}
+
+.sheet-foot {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+
+.sheet-foot .btn {
+  flex: 1 1 auto;
+  min-width: 96px;
+}
+
+/* forms */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field > label {
+  color: var(--ink-2);
+  font-size: .81rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1.45;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  outline: none;
+  transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.input:hover,
+.textarea:hover {
+  border-color: var(--ink-faint);
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: none;
+}
+
+.input--date {
+  min-width: 0;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .76rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--danger);
+  border-radius: 13px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: .8rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.quick-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .77rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.chip-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.date-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.leave-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.leave-duration {
+  color: var(--ink-2);
+  font-size: .85rem;
+  white-space: nowrap;
+}
+
+.leave-duration strong {
+  display: inline-block;
+  padding: 0 2px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.rule-note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 13px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: .77rem;
+  line-height: 1.68;
+}
+
+.rule-note p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.code-textarea {
+  min-height: 230px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  line-height: 1.6;
+  white-space: pre;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+/* manage lists inside plan / stage sheets */
+
+.manage-block {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.manage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.manage-head h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.01rem;
+  line-height: 1.4;
+}
+
+.mini-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 38px;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.mini-link:hover {
+  text-decoration: underline;
+}
+
+.mini-link .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.manage-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.manage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 10px;
+  padding: 11px 12px;
+}
+
+.manage-row + .manage-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.manage-copy {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.manage-copy strong {
+  color: var(--ink);
+  font-size: .83rem;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.manage-copy span {
+  color: var(--ink-3);
+  font-size: .74rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.mini-button {
+  min-height: 34px;
+  padding: 6px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: .73rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.mini-button:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.mini-button--quiet {
+  color: var(--danger);
+  border-color: var(--line);
+}
+
+.mini-button--quiet:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.empty-hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .81rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.danger-block {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.danger-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--danger);
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.danger-link:hover {
+  text-decoration: underline;
+}
+
+.danger-link .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* confirms, details, import */
+
+.confirm-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 2px;
+  color: var(--ink-2);
+  font-size: .92rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.confirm-copy p {
+  margin: 0;
+}
+
+.confirm-fine {
+  color: var(--ink-3);
+  font-size: .77rem;
+  line-height: 1.65;
+}
+
+.error-list {
+  margin: 2px 0 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--danger);
+  font-size: .83rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.status-chip--pending {
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.status-chip--done {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.detail-title {
+  margin: 10px 0 14px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.34rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0;
+}
+
+.fact-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.fact-grid dt {
+  color: var(--ink-3);
+  font-size: .71rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.fact-grid dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 600;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.history-section h4 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.history-list li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0 8px 16px;
+  border-left: 1px solid var(--line);
+}
+
+.history-list li::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 14px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+.history-text {
+  color: var(--ink-2);
+  font-size: .82rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.history-time {
+  color: var(--ink-3);
+  font-size: .71rem;
+  line-height: 1.5;
+}
+
+.reopen-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+}
+
+.reopen-block p {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: .79rem;
+  line-height: 1.68;
+}
+
+.import-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.import-source {
+  color: var(--ink-3);
+  font-size: .73rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.import-summary {
+  margin: 0;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.import-counts {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .81rem;
+  line-height: 1.6;
+}
+
+.import-plan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 250px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+
+.import-plan-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.import-plan-row + .import-plan-row {
+  border-top: 1px solid var(--line-soft);
+}
+
+.import-badge {
+  flex: none;
+  min-width: 40px;
+  margin-top: 1px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.import-badge--new {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.import-badge--update {
+  background: var(--gold-soft);
+  color: var(--gold-ink);
+}
+
+.import-plan-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.import-plan-copy strong {
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 650;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.import-plan-copy span {
+  color: var(--ink-3);
+  font-size: .73rem;
+  line-height: 1.5;
+}
+
+.no-script {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.no-script h2 {
+  margin-top: 0;
+  font-family: var(--font-display);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dot-pop {
+  from { opacity: 0; transform: scale(.4); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sheet-up {
+  from { opacity: .5; transform: translateY(26px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes goal-out {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(18px); }
+}
+
+@keyframes light-up {
+  from { opacity: .26; filter: saturate(.25) brightness(.78); }
+  58% { opacity: 1; }
+  to { opacity: 1; filter: saturate(1) brightness(1); }
+}
+
+@keyframes seal-stamp {
+  from { opacity: 0; transform: rotate(-13deg) scale(1.42); }
+  to { opacity: 1; transform: rotate(-5deg) scale(1); }
+}
+
+@keyframes halo-pulse {
+  0% { opacity: 0; transform: scale(.6); }
+  28% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes moment-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ---------- responsive ---------- */
+
+@media (min-width: 520px) {
+  .welcome-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .welcome-actions .btn {
+    flex: 0 1 auto;
+  }
+
+  .first-stage-empty {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .first-stage-empty > div {
+    flex: 1;
+  }
+}
+
+@media (min-width: 820px) {
+  body {
+    padding: 18px 0 0;
+  }
+
+  .app-shell {
+    width: min(calc(100vw - 48px), 800px);
+    min-height: calc(100dvh - 18px);
+    margin: 0 auto;
+    border-radius: 34px 34px 0 0;
+    box-shadow: 0 24px 70px rgba(18, 48, 42, .16);
+  }
+
+  .app-header {
+    border-radius: 34px 34px 0 0;
+  }
+
+  .brand-row {
+    padding: 17px 25px 10px;
+  }
+
+  .plan-tabs {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .main {
+    padding: 20px 28px 118px;
+  }
+
+  .bottom-nav {
+    width: 400px;
+    bottom: 18px;
+  }
+
+  .toast-region {
+    bottom: 102px;
+  }
+
+  .sheet-dialog[open] {
+    align-items: center;
+    padding: 26px;
+  }
+
+  .sheet {
+    max-height: 84dvh;
+    border-bottom: 1px solid var(--line);
+    border-radius: 28px;
+  }
+
+  .sheet-foot {
+    padding-bottom: 14px;
+  }
+
+  .sheet-foot .btn {
+    flex: 0 1 auto;
+  }
+
+  .welcome {
+    padding-top: 22px;
+  }
+
+  .welcome-art-wrap {
+    max-width: 430px;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand-row {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .plan-tabs {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .header-date {
+    font-size: .7rem;
+  }
+
+  .main {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .goal-hero {
+    padding: 15px 15px 15px 19px;
+  }
+
+  .sheet-head {
+    padding-left: 18px;
+  }
+
+  .sheet-body {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .sheet-foot {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+
+  .fact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summit-seal {
+    width: 56px;
+    height: 78px;
+    font-size: 1.1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .001ms !important;
+  }
+
+  .goal-row.is-leaving {
+    opacity: 0;
+  }
+}
+
+</style>
+</head>
+<body data-view="plan" data-theme="paper">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="app-shell" id="appShell">
+    <header class="app-header" id="appHeader">
+      <div class="brand-row">
+        <div class="brand" aria-label="拾级，课题目标手账">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img">
+              <rect x="5" y="25" width="8" height="10" rx="2.2" fill="currentColor" opacity=".58"></rect>
+              <rect x="13" y="19" width="8" height="16" rx="2.2" fill="currentColor" opacity=".74"></rect>
+              <rect x="21" y="12" width="8" height="23" rx="2.2" fill="currentColor" opacity=".9"></rect>
+              <rect x="29" y="5" width="8" height="30" rx="2.2" fill="var(--gold)"></rect>
+              <circle cx="33" cy="9" r="3.2" fill="var(--accent)"></circle>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">拾级</span>
+            <span class="brand-sub">课题目标手账</span>
+          </span>
+        </div>
+        <time class="header-date" id="headerDate"></time>
+      </div>
+      <div class="plan-tabs-wrap" id="planTabsWrap" hidden>
+        <div class="plan-tabs" id="planTabs" role="group" aria-label="切换课题"></div>
+      </div>
+    </header>
+
+    <main id="main" class="main" tabindex="-1">
+      <noscript>
+        <section class="no-script">
+          <h2>需要开启 JavaScript</h2>
+          <p>拾级的计划、完成页和本地数据都在浏览器里运行，请开启 JavaScript 后刷新页面。</p>
+        </section>
+      </noscript>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="主导航">
+    <button type="button" class="nav-button" id="navPlan" data-action="set-view" data-view="plan" aria-label="计划">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.2"/><path d="m8 9 1.6 1.6L12.6 7.4M8 15.1h8"/></svg>
+        <span class="nav-dot" id="navDot" hidden></span>
+      </span>
+      <span class="nav-label">计划</span>
+    </button>
+    <button type="button" class="nav-button" id="navCompletion" data-action="set-view" data-view="completion" aria-label="完成">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 3.2 14 8l4.8 2-4.8 2L12 16.8 10 12l-4.8-2L10 8l2-4.8Z"/><path d="m18.8 15.7.9 2.4 2.3.9-2.3.9-.9 2.4-.9-2.4-2.3-.9 2.3-.9.9-2.4Z"/></svg>
+      </span>
+      <span class="nav-label">完成</span>
+    </button>
+    <button type="button" class="nav-button" id="navProfile" data-action="set-view" data-view="profile" aria-label="我的">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+      </span>
+      <span class="nav-label">我的</span>
+    </button>
+  </nav>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <div id="celebrationRegion"></div>
+
+  <dialog class="sheet-dialog" id="sheetDialog" aria-labelledby="sheetTitle">
+    <div class="sheet" id="sheetContent"></div>
+  </dialog>
+
+  <input type="file" id="importFileInput" accept=".json,application/json,text/plain" hidden>
+
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.ShijiCore = factory();
+  }
+}(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const FORMAT = 'shiji-goals';
+  const SCHEMA_VERSION = 1;
+  const DAY_MS = 86400000;
+  const MAX_DAYS_PER_LEAVE = 366;
+
+  const LIMITS = Object.freeze({
+    plans: 100,
+    stagesPerPlan: 200,
+    goalsPerStage: 1000,
+    leavesPerPlan: 300,
+    planTitle: 80,
+    totalGoal: 500,
+    stageTitle: 160,
+    goalTitle: 300,
+    leaveReason: 500
+  });
+
+  function isPlainObject(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function pad2(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function validDateParts(value) {
+    if (typeof value !== 'string') return null;
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if (!match) return null;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    if (
+      probe.getUTCFullYear() !== year ||
+      probe.getUTCMonth() !== month - 1 ||
+      probe.getUTCDate() !== day
+    ) return null;
+    return { year, month, day };
+  }
+
+  function isDateString(value) {
+    return validDateParts(value) !== null;
+  }
+
+  function dateToMs(value) {
+    const parts = validDateParts(value);
+    if (!parts) return NaN;
+    return Date.UTC(parts.year, parts.month - 1, parts.day);
+  }
+
+  function addDays(dateString, amount) {
+    const ms = dateToMs(dateString);
+    if (!Number.isFinite(ms) || !Number.isFinite(Number(amount))) {
+      throw new Error('无效的日期。');
+    }
+    const shifted = new Date(ms + Math.round(Number(amount)) * DAY_MS);
+    return `${shifted.getUTCFullYear()}-${pad2(shifted.getUTCMonth() + 1)}-${pad2(shifted.getUTCDate())}`;
+  }
+
+  function diffDays(fromDate, toDate) {
+    const fromMs = dateToMs(fromDate);
+    const toMs = dateToMs(toDate);
+    if (!Number.isFinite(fromMs) || !Number.isFinite(toMs)) {
+      throw new Error('无效的日期。');
+    }
+    return Math.round((toMs - fromMs) / DAY_MS);
+  }
+
+  function rangeDays(startDate, endDate) {
+    return diffDays(startDate, endDate) + 1;
+  }
+
+  function todayString(value) {
+    const date = value instanceof Date ? value : (value === undefined ? new Date() : new Date(value));
+    if (Number.isNaN(date.getTime())) throw new Error('无效的当前时间。');
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  }
+
+  function toIso(value) {
+    if (value === undefined || value === null) return null;
+    const date = value instanceof Date ? value : new Date(value);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toISOString();
+  }
+
+  function isoNow(value) {
+    return toIso(value === undefined ? new Date() : value);
+  }
+
+  function uid(prefix) {
+    const safePrefix = prefix || 'id';
+    let token = '';
+    try {
+      if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+        token = globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 12);
+      }
+    } catch (_error) {
+      token = '';
+    }
+    if (!token) {
+      token = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+    return `${safePrefix}_${token}`;
+  }
+
+  function cleanLine(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function cleanText(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/\r\n?/g, '\n')
+      .trim();
+  }
+
+  function isValidId(value) {
+    return typeof value === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(value);
+  }
+
+  function createEmptyDatabase() {
+    return {
+      format: FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      activePlanId: null,
+      plans: []
+    };
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function makeDeferral(type, from, to, at, leaveId) {
+    const record = {
+      id: uid('df'),
+      type,
+      from,
+      to,
+      days: diffDays(from, to),
+      at
+    };
+    if (leaveId) record.leaveId = leaveId;
+    return record;
+  }
+
+  function makePlan(title, totalGoal, now) {
+    const stamp = isoNow(now);
+    const cleanTitle = cleanLine(title);
+    const cleanTotal = cleanText(totalGoal);
+    if (!cleanTitle) throw new Error('请填写课题名称。');
+    if (cleanTitle.length > LIMITS.planTitle) throw new Error(`课题名称不能超过 ${LIMITS.planTitle} 个字。`);
+    if (!cleanTotal) throw new Error('请填写总目标。');
+    if (cleanTotal.length > LIMITS.totalGoal) throw new Error(`总目标不能超过 ${LIMITS.totalGoal} 个字。`);
+    return {
+      id: uid('p'),
+      title: cleanTitle,
+      totalGoal: cleanTotal,
+      stages: [],
+      leaves: [],
+      createdAt: stamp
+    };
+  }
+
+  function makeStage(title, now) {
+    const clean = cleanLine(title);
+    if (!clean) throw new Error('请填写阶段目标。');
+    if (clean.length > LIMITS.stageTitle) throw new Error(`阶段目标不能超过 ${LIMITS.stageTitle} 个字。`);
+    return {
+      id: uid('s'),
+      title: clean,
+      dailyGoals: [],
+      createdAt: isoNow(now)
+    };
+  }
+
+  function makeDailyGoal(title, dueDate, now) {
+    const clean = cleanLine(title);
+    if (!clean) throw new Error('请填写每日小目标。');
+    if (clean.length > LIMITS.goalTitle) throw new Error(`每日小目标不能超过 ${LIMITS.goalTitle} 个字。`);
+    if (!isDateString(dueDate)) throw new Error('请选择有效的日期。');
+    return {
+      id: uid('g'),
+      title: clean,
+      dueDate,
+      originalDueDate: dueDate,
+      status: 'pending',
+      createdAt: isoNow(now),
+      completedAt: null,
+      deferrals: [],
+      completionHistory: []
+    };
+  }
+
+  function addPlan(db, input, now) {
+    if (db.plans.length >= LIMITS.plans) throw new Error(`最多保存 ${LIMITS.plans} 个课题。`);
+    const plan = makePlan(input && input.title, input && input.totalGoal, now);
+    db.plans.push(plan);
+    db.activePlanId = plan.id;
+    return plan;
+  }
+
+  function findPlan(db, planId) {
+    return db.plans.find(function (plan) { return plan.id === planId; }) || null;
+  }
+
+  function getActivePlan(db) {
+    return findPlan(db, db.activePlanId) || db.plans[0] || null;
+  }
+
+  function findStage(plan, stageId) {
+    if (!plan) return null;
+    return plan.stages.find(function (stage) { return stage.id === stageId; }) || null;
+  }
+
+  function findGoal(stage, goalId) {
+    if (!stage) return null;
+    return stage.dailyGoals.find(function (goal) { return goal.id === goalId; }) || null;
+  }
+
+  function isOnLeave(plan, dateString) {
+    if (!plan) return null;
+    return plan.leaves.find(function (leave) {
+      return leave.startDate <= dateString && leave.endDate >= dateString;
+    }) || null;
+  }
+
+  function getActiveLeave(plan, today) {
+    return isOnLeave(plan, today);
+  }
+
+  function getUpcomingLeaves(plan, today) {
+    if (!plan) return [];
+    return plan.leaves
+      .filter(function (leave) { return leave.startDate > today; })
+      .slice()
+      .sort(function (a, b) { return a.startDate.localeCompare(b.startDate); });
+  }
+
+  function nextAvailableDate(plan, today) {
+    let candidate = today;
+    for (let index = 0; index < 3660; index += 1) {
+      const covering = plan.leaves
+        .filter(function (leave) { return leave.startDate <= candidate && leave.endDate >= candidate; })
+        .sort(function (a, b) { return b.endDate.localeCompare(a.endDate); })[0];
+      if (!covering) return candidate;
+      candidate = addDays(covering.endDate, 1);
+    }
+    return today;
+  }
+
+  function hasOverlappingLeave(plan, startDate, endDate, ignoreId) {
+    return plan.leaves.some(function (leave) {
+      if (ignoreId && leave.id === ignoreId) return false;
+      return leave.startDate <= endDate && leave.endDate >= startDate;
+    });
+  }
+
+  function addStage(plan, input, now) {
+    if (plan.stages.length >= LIMITS.stagesPerPlan) {
+      throw new Error(`一个课题最多包含 ${LIMITS.stagesPerPlan} 个阶段。`);
+    }
+    const stage = makeStage(input && input.title, now);
+    plan.stages.push(stage);
+    return stage;
+  }
+
+  function updateStage(plan, stageId, input) {
+    const stage = findStage(plan, stageId);
+    if (!stage) throw new Error('找不到这个阶段。');
+    const clean = cleanLine(input && input.title);
+    if (!clean) throw new Error('请填写阶段目标。');
+    if (clean.length > LIMITS.stageTitle) throw new Error(`阶段目标不能超过 ${LIMITS.stageTitle} 个字。`);
+    stage.title = clean;
+    return stage;
+  }
+
+  function addDailyGoal(plan, stageId, input, now, today) {
+    const stage = findStage(plan, stageId);
+    if (!stage) throw new Error('找不到这个阶段。');
+    if (stage.dailyGoals.length >= LIMITS.goalsPerStage) {
+      throw new Error(`一个阶段最多包含 ${LIMITS.goalsPerStage} 个小目标。`);
+    }
+    const title = input && input.title;
+    const dueDate = input && input.dueDate;
+    const clean = cleanLine(title);
+    if (!clean) throw new Error('请填写每日小目标。');
+    if (clean.length > LIMITS.goalTitle) throw new Error(`每日小目标不能超过 ${LIMITS.goalTitle} 个字。`);
+    if (!isDateString(dueDate)) throw new Error('请选择有效的日期。');
+    if (today && dueDate < today) throw new Error('待完成的小目标不能安排在过去的日期。');
+    const covering = isOnLeave(plan, dueDate);
+    if (covering) {
+      throw new Error(`这一天在请假期间（${covering.startDate} 至 ${covering.endDate}），请改到请假结束之后。`);
+    }
+    const goal = makeDailyGoal(clean, dueDate, now);
+    stage.dailyGoals.push(goal);
+    return goal;
+  }
+
+  function updateDailyGoal(plan, stageId, goalId, input, now, today) {
+    const stage = findStage(plan, stageId);
+    const goal = findGoal(stage, goalId);
+    if (!goal) throw new Error('找不到这个小目标。');
+    const clean = cleanLine(input && input.title);
+    if (!clean) throw new Error('请填写每日小目标。');
+    if (clean.length > LIMITS.goalTitle) throw new Error(`每日小目标不能超过 ${LIMITS.goalTitle} 个字。`);
+    const dueDate = input && input.dueDate;
+    if (!isDateString(dueDate)) throw new Error('请选择有效的日期。');
+    if (goal.status === 'pending') {
+      if (today && dueDate < today) throw new Error('待完成的小目标不能安排在过去的日期。');
+      const covering = isOnLeave(plan, dueDate);
+      if (covering) {
+        throw new Error(`这一天在请假期间（${covering.startDate} 至 ${covering.endDate}），请改到请假结束之后。`);
+      }
+    }
+    const oldDue = goal.dueDate;
+    if (oldDue !== dueDate) {
+      goal.dueDate = dueDate;
+      goal.deferrals.push(makeDeferral('manual', oldDue, dueDate, isoNow(now)));
+    }
+    goal.title = clean;
+    return goal;
+  }
+
+  function completeGoal(plan, stageId, goalId, now) {
+    const stage = findStage(plan, stageId);
+    const goal = findGoal(stage, goalId);
+    if (!goal) throw new Error('找不到这个小目标。');
+    if (goal.status === 'completed') return goal;
+    const stamp = isoNow(now);
+    goal.status = 'completed';
+    goal.completedAt = stamp;
+    goal.completionHistory.push({ completedAt: stamp, reopenedAt: null });
+    return goal;
+  }
+
+  function reopenGoal(plan, stageId, goalId, now) {
+    const stage = findStage(plan, stageId);
+    const goal = findGoal(stage, goalId);
+    if (!goal) throw new Error('找不到这个小目标。');
+    if (goal.status !== 'completed') return goal;
+    const stamp = isoNow(now);
+    const history = goal.completionHistory;
+    if (history.length > 0) {
+      const last = history[history.length - 1];
+      if (!last.reopenedAt) last.reopenedAt = stamp;
+    }
+    goal.status = 'pending';
+    goal.completedAt = null;
+    return goal;
+  }
+
+  function addLeave(plan, input, now, today) {
+    const startDate = input && input.startDate;
+    const endDate = input && input.endDate;
+    const reason = cleanText(input && input.reason);
+    if (!isDateString(startDate) || !isDateString(endDate)) throw new Error('请选择请假开始和结束日期。');
+    if (endDate < startDate) throw new Error('请假结束日期不能早于开始日期。');
+    if (startDate < today) throw new Error('只能从今天或以后开始请假。');
+    if (!reason) throw new Error('请填写请假理由。');
+    if (reason.length > LIMITS.leaveReason) throw new Error(`请假理由不能超过 ${LIMITS.leaveReason} 个字。`);
+    const days = rangeDays(startDate, endDate);
+    if (days > MAX_DAYS_PER_LEAVE) throw new Error(`一次请假最多 ${MAX_DAYS_PER_LEAVE} 天。`);
+    if (hasOverlappingLeave(plan, startDate, endDate)) {
+      throw new Error('请假日期与已有请假时间重叠，请调整日期。');
+    }
+    if (plan.leaves.length >= LIMITS.leavesPerPlan) {
+      throw new Error(`一个课题最多保存 ${LIMITS.leavesPerPlan} 条请假记录。`);
+    }
+    const stamp = isoNow(now);
+    const leave = {
+      id: uid('l'),
+      startDate,
+      endDate,
+      days,
+      reason,
+      createdAt: stamp
+    };
+    plan.stages.forEach(function (stage) {
+      stage.dailyGoals.forEach(function (goal) {
+        if (goal.status !== 'pending') return;
+        const from = goal.dueDate;
+        const to = addDays(from, days);
+        goal.dueDate = to;
+        goal.deferrals.push(makeDeferral('leave', from, to, stamp, leave.id));
+      });
+    });
+    plan.leaves.push(leave);
+    plan.leaves.sort(function (a, b) { return a.startDate.localeCompare(b.startDate); });
+    return leave;
+  }
+
+  function removeLeave(plan, leaveId, now, today) {
+    const index = plan.leaves.findIndex(function (leave) { return leave.id === leaveId; });
+    if (index < 0) throw new Error('找不到这条请假记录。');
+    const leave = plan.leaves[index];
+    if (leave.startDate <= today) throw new Error('已经开始的请假不能删除。');
+    const stamp = isoNow(now);
+    plan.stages.forEach(function (stage) {
+      stage.dailyGoals.forEach(function (goal) {
+        if (goal.status !== 'pending') return;
+        let total = 0;
+        goal.deferrals.forEach(function (entry) {
+          if (entry.type === 'leave' && entry.leaveId === leaveId && !entry.revertedAt) {
+            total += entry.days;
+            entry.revertedAt = stamp;
+          }
+        });
+        if (total !== 0) {
+          const from = goal.dueDate;
+          const to = addDays(from, -total);
+          goal.dueDate = to;
+          goal.deferrals.push(makeDeferral('leave-reverted', from, to, stamp, leaveId));
+        }
+      });
+    });
+    plan.leaves.splice(index, 1);
+    return leave;
+  }
+
+  function deleteDailyGoal(plan, stageId, goalId) {
+    const stage = findStage(plan, stageId);
+    if (!stage) throw new Error('找不到这个阶段。');
+    const index = stage.dailyGoals.findIndex(function (goal) { return goal.id === goalId; });
+    if (index < 0) throw new Error('找不到这个小目标。');
+    return stage.dailyGoals.splice(index, 1)[0];
+  }
+
+  function deleteStage(plan, stageId) {
+    const index = plan.stages.findIndex(function (stage) { return stage.id === stageId; });
+    if (index < 0) throw new Error('找不到这个阶段。');
+    return plan.stages.splice(index, 1)[0];
+  }
+
+  function deletePlan(db, planId) {
+    const index = db.plans.findIndex(function (plan) { return plan.id === planId; });
+    if (index < 0) throw new Error('找不到这个课题。');
+    const removed = db.plans.splice(index, 1)[0];
+    if (db.activePlanId === planId) {
+      db.activePlanId = db.plans[0] ? db.plans[0].id : null;
+    }
+    return removed;
+  }
+
+  function stageProgress(stage) {
+    const total = stage.dailyGoals.length;
+    const completed = stage.dailyGoals.filter(function (goal) { return goal.status === 'completed'; }).length;
+    return {
+      total,
+      completed,
+      pending: total - completed,
+      isComplete: total > 0 && completed === total
+    };
+  }
+
+  function planProgress(plan) {
+    let totalDaily = 0;
+    let completedDaily = 0;
+    let totalStages = plan.stages.length;
+    let completedStages = 0;
+    plan.stages.forEach(function (stage) {
+      const progress = stageProgress(stage);
+      totalDaily += progress.total;
+      completedDaily += progress.completed;
+      if (progress.isComplete) completedStages += 1;
+    });
+    return {
+      totalDaily,
+      completedDaily,
+      pendingDaily: totalDaily - completedDaily,
+      totalStages,
+      completedStages,
+      isComplete: totalStages > 0 && completedStages === totalStages
+    };
+  }
+
+  function sortDailyGoals(goals) {
+    return goals.slice().sort(function (a, b) {
+      if (a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+      if (a.createdAt !== b.createdAt) return a.createdAt.localeCompare(b.createdAt);
+      return a.id.localeCompare(b.id);
+    });
+  }
+
+  function todayPendingForPlan(plan, today) {
+    if (!plan) return 0;
+    if (isOnLeave(plan, today)) return 0;
+    let count = 0;
+    plan.stages.forEach(function (stage) {
+      stage.dailyGoals.forEach(function (goal) {
+        if (goal.status === 'pending' && goal.dueDate <= today) count += 1;
+      });
+    });
+    return count;
+  }
+
+  function todayPendingCount(db, today) {
+    return db.plans.reduce(function (sum, plan) {
+      return sum + todayPendingForPlan(plan, today);
+    }, 0);
+  }
+
+  function settleDatabase(db, now) {
+    const today = todayString(now);
+    const stamp = isoNow(now);
+    let changed = false;
+    db.plans.forEach(function (plan) {
+      if (isOnLeave(plan, today)) return;
+      plan.stages.forEach(function (stage) {
+        stage.dailyGoals.forEach(function (goal) {
+          if (goal.status !== 'pending') return;
+          if (goal.dueDate < today) {
+            const from = goal.dueDate;
+            goal.dueDate = today;
+            goal.deferrals.push(makeDeferral('auto', from, today, stamp));
+            changed = true;
+          }
+        });
+      });
+    });
+    if (!db.activePlanId || !findPlan(db, db.activePlanId)) {
+      db.activePlanId = db.plans[0] ? db.plans[0].id : null;
+    }
+    return changed;
+  }
+
+  function cleanId(rawId, prefix, seen, label, errors) {
+    if (rawId === undefined || rawId === null || rawId === '') {
+      let generated = uid(prefix);
+      while (seen.has(generated)) generated = uid(prefix);
+      seen.add(generated);
+      return generated;
+    }
+    if (!isValidId(rawId)) {
+      errors.push(`${label} 的 id 只能包含字母、数字、下划线和连字符，且不超过 80 个字符。`);
+      return null;
+    }
+    if (seen.has(rawId)) {
+      errors.push(`${label} 的 id「${rawId}」重复了。`);
+      return null;
+    }
+    seen.add(rawId);
+    return rawId;
+  }
+
+  function importTextValue(value, options, path, errors) {
+    if (typeof value !== 'string') {
+      errors.push(`${path} 必须是文字。`);
+      return '';
+    }
+    const cleaned = options.multiline ? cleanText(value) : cleanLine(value);
+    if (!cleaned) {
+      errors.push(`${path} 不能为空。`);
+      return '';
+    }
+    if (cleaned.length > options.max) {
+      errors.push(`${path} 不能超过 ${options.max} 个字。`);
+      return '';
+    }
+    return cleaned;
+  }
+
+  function importDateValue(value, path, errors) {
+    if (!isDateString(value)) {
+      errors.push(`${path} 不是有效日期，应为 YYYY-MM-DD。`);
+      return null;
+    }
+    return value;
+  }
+
+  function importTimestamp(value, fallback, path, errors) {
+    if (value === undefined || value === null || value === '') return fallback;
+    const stamp = toIso(value);
+    if (!stamp) {
+      errors.push(`${path} 不是有效的时间。`);
+      return fallback;
+    }
+    return stamp;
+  }
+
+  function importDeferrals(rawList, path, errors, fallbackStamp) {
+    if (rawList === undefined) return [];
+    if (!Array.isArray(rawList)) {
+      errors.push(`${path} 必须是数组。`);
+      return [];
+    }
+    const output = [];
+    const allowed = new Set(['auto', 'leave', 'leave-reverted', 'manual']);
+    rawList.forEach(function (raw, index) {
+      const itemPath = `${path}[${index}]`;
+      if (!isPlainObject(raw)) {
+        errors.push(`${itemPath} 必须是对象。`);
+        return;
+      }
+      if (!allowed.has(raw.type)) {
+        errors.push(`${itemPath}.type 不是支持的延期类型。`);
+        return;
+      }
+      const from = importDateValue(raw.from, `${itemPath}.from`, errors);
+      const to = importDateValue(raw.to, `${itemPath}.to`, errors);
+      const at = importTimestamp(raw.at, fallbackStamp, `${itemPath}.at`, errors);
+      if (!from || !to) return;
+      const item = {
+        id: isValidId(raw.id) ? raw.id : uid('df'),
+        type: raw.type,
+        from,
+        to,
+        days: diffDays(from, to),
+        at
+      };
+      if (typeof raw.leaveId === 'string' && isValidId(raw.leaveId)) item.leaveId = raw.leaveId;
+      if (raw.revertedAt) {
+        const revertedAt = importTimestamp(raw.revertedAt, null, `${itemPath}.revertedAt`, errors);
+        if (revertedAt) item.revertedAt = revertedAt;
+      }
+      output.push(item);
+    });
+    return output;
+  }
+
+  function importCompletionHistory(rawList, path, errors, fallbackStamp) {
+    if (rawList === undefined) return [];
+    if (!Array.isArray(rawList)) {
+      errors.push(`${path} 必须是数组。`);
+      return [];
+    }
+    const output = [];
+    rawList.forEach(function (raw, index) {
+      const itemPath = `${path}[${index}]`;
+      if (!isPlainObject(raw)) {
+        errors.push(`${itemPath} 必须是对象。`);
+        return;
+      }
+      const completedAt = importTimestamp(raw.completedAt, fallbackStamp, `${itemPath}.completedAt`, errors);
+      let reopenedAt = null;
+      if (raw.reopenedAt !== undefined && raw.reopenedAt !== null && raw.reopenedAt !== '') {
+        reopenedAt = importTimestamp(raw.reopenedAt, null, `${itemPath}.reopenedAt`, errors);
+      }
+      output.push({ completedAt, reopenedAt });
+    });
+    return output;
+  }
+
+  function normalizeDatabase(input, options) {
+    const opts = options || {};
+    const now = opts.now === undefined ? new Date() : opts.now;
+    const fallbackStamp = isoNow(now);
+    const errors = [];
+    if (!isPlainObject(input)) {
+      return { ok: false, errors: ['数据最外层必须是一个 JSON 对象。'] };
+    }
+    if (input.format !== FORMAT) {
+      errors.push(`format 必须是 "${FORMAT}"，这看起来不是拾级的数据文件。`);
+    }
+    if (Number(input.schemaVersion) !== SCHEMA_VERSION) {
+      errors.push(`schemaVersion 必须是 ${SCHEMA_VERSION}。`);
+    }
+    if (!Array.isArray(input.plans)) {
+      errors.push('plans 必须是数组。');
+      return { ok: false, errors };
+    }
+    if (input.plans.length > LIMITS.plans) {
+      errors.push(`一个数据文件最多包含 ${LIMITS.plans} 个课题。`);
+    }
+
+    const planIds = new Set();
+    const stageIds = new Set();
+    const goalIds = new Set();
+    const leaveIds = new Set();
+    const plans = [];
+    let goalCount = 0;
+
+    input.plans.forEach(function (rawPlan, planIndex) {
+      const planPath = `plans[${planIndex}]`;
+      if (!isPlainObject(rawPlan)) {
+        errors.push(`${planPath} 必须是对象。`);
+        return;
+      }
+      const planId = cleanId(rawPlan.id, 'p', planIds, `${planPath}.id`, errors);
+      const title = importTextValue(rawPlan.title, { max: LIMITS.planTitle }, `${planPath}.title`, errors);
+      const totalGoal = importTextValue(rawPlan.totalGoal, { max: LIMITS.totalGoal, multiline: true }, `${planPath}.totalGoal`, errors);
+      const createdAt = importTimestamp(rawPlan.createdAt, fallbackStamp, `${planPath}.createdAt`, errors);
+      const rawStages = rawPlan.stages === undefined ? [] : rawPlan.stages;
+      if (!Array.isArray(rawStages)) {
+        errors.push(`${planPath}.stages 必须是数组。`);
+        return;
+      }
+      if (rawStages.length > LIMITS.stagesPerPlan) {
+        errors.push(`${planPath}.stages 不能超过 ${LIMITS.stagesPerPlan} 个阶段。`);
+      }
+      const stages = [];
+      rawStages.forEach(function (rawStage, stageIndex) {
+        const stagePath = `${planPath}.stages[${stageIndex}]`;
+        if (!isPlainObject(rawStage)) {
+          errors.push(`${stagePath} 必须是对象。`);
+          return;
+        }
+        const stageId = cleanId(rawStage.id, 's', stageIds, `${stagePath}.id`, errors);
+        const stageTitle = importTextValue(rawStage.title, { max: LIMITS.stageTitle }, `${stagePath}.title`, errors);
+        const stageCreatedAt = importTimestamp(rawStage.createdAt, fallbackStamp, `${stagePath}.createdAt`, errors);
+        const rawGoals = rawStage.dailyGoals === undefined ? [] : rawStage.dailyGoals;
+        if (!Array.isArray(rawGoals)) {
+          errors.push(`${stagePath}.dailyGoals 必须是数组。`);
+          return;
+        }
+        if (rawGoals.length > LIMITS.goalsPerStage) {
+          errors.push(`${stagePath}.dailyGoals 不能超过 ${LIMITS.goalsPerStage} 个每日目标。`);
+        }
+        const dailyGoals = [];
+        rawGoals.forEach(function (rawGoal, goalIndex) {
+          const goalPath = `${stagePath}.dailyGoals[${goalIndex}]`;
+          goalCount += 1;
+          if (!isPlainObject(rawGoal)) {
+            errors.push(`${goalPath} 必须是对象。`);
+            return;
+          }
+          const goalId = cleanId(rawGoal.id, 'g', goalIds, `${goalPath}.id`, errors);
+          const goalTitle = importTextValue(rawGoal.title, { max: LIMITS.goalTitle }, `${goalPath}.title`, errors);
+          const dueDate = importDateValue(rawGoal.dueDate, `${goalPath}.dueDate`, errors);
+          const originalDueDate = rawGoal.originalDueDate === undefined
+            ? dueDate
+            : importDateValue(rawGoal.originalDueDate, `${goalPath}.originalDueDate`, errors);
+          if (rawGoal.status !== 'pending' && rawGoal.status !== 'completed') {
+            errors.push(`${goalPath}.status 只能是 "pending" 或 "completed"。`);
+          }
+          const status = rawGoal.status === 'completed' ? 'completed' : 'pending';
+          const goalCreatedAt = importTimestamp(rawGoal.createdAt, fallbackStamp, `${goalPath}.createdAt`, errors);
+          const deferrals = importDeferrals(rawGoal.deferrals, `${goalPath}.deferrals`, errors, fallbackStamp);
+          const completionHistory = importCompletionHistory(
+            rawGoal.completionHistory,
+            `${goalPath}.completionHistory`,
+            errors,
+            fallbackStamp
+          );
+          let completedAt = null;
+          if (status === 'completed') {
+            const rawCompleted = rawGoal.completedAt === undefined || rawGoal.completedAt === null
+              ? null
+              : importTimestamp(rawGoal.completedAt, null, `${goalPath}.completedAt`, errors);
+            if (completionHistory.length === 0) {
+              completedAt = rawCompleted || fallbackStamp;
+              completionHistory.push({ completedAt, reopenedAt: null });
+            } else {
+              const last = completionHistory[completionHistory.length - 1];
+              last.reopenedAt = null;
+              completedAt = rawCompleted || last.completedAt;
+              last.completedAt = completedAt;
+            }
+          } else if (completionHistory.length > 0) {
+            const last = completionHistory[completionHistory.length - 1];
+            if (!last.reopenedAt) last.reopenedAt = fallbackStamp;
+          }
+          if (!goalId || !stageId || !dueDate || !originalDueDate) return;
+          dailyGoals.push({
+            id: goalId,
+            title: goalTitle,
+            dueDate,
+            originalDueDate,
+            status,
+            createdAt: goalCreatedAt,
+            completedAt,
+            deferrals,
+            completionHistory
+          });
+        });
+        if (!stageId) return;
+        stages.push({
+          id: stageId,
+          title: stageTitle,
+          dailyGoals,
+          createdAt: stageCreatedAt
+        });
+      });
+
+      const rawLeaves = rawPlan.leaves === undefined ? [] : rawPlan.leaves;
+      if (!Array.isArray(rawLeaves)) {
+        errors.push(`${planPath}.leaves 必须是数组。`);
+        return;
+      }
+      if (rawLeaves.length > LIMITS.leavesPerPlan) {
+        errors.push(`${planPath}.leaves 不能超过 ${LIMITS.leavesPerPlan} 条请假记录。`);
+      }
+      const leaves = [];
+      rawLeaves.forEach(function (rawLeave, leaveIndex) {
+        const leavePath = `${planPath}.leaves[${leaveIndex}]`;
+        if (!isPlainObject(rawLeave)) {
+          errors.push(`${leavePath} 必须是对象。`);
+          return;
+        }
+        const leaveId = cleanId(rawLeave.id, 'l', leaveIds, `${leavePath}.id`, errors);
+        const startDate = importDateValue(rawLeave.startDate, `${leavePath}.startDate`, errors);
+        const endDate = importDateValue(rawLeave.endDate, `${leavePath}.endDate`, errors);
+        const reason = importTextValue(rawLeave.reason, { max: LIMITS.leaveReason, multiline: true }, `${leavePath}.reason`, errors);
+        const leaveCreatedAt = importTimestamp(rawLeave.createdAt, fallbackStamp, `${leavePath}.createdAt`, errors);
+        if (startDate && endDate) {
+          if (endDate < startDate) {
+            errors.push(`${leavePath} 的结束日期早于开始日期。`);
+            return;
+          }
+          if (rangeDays(startDate, endDate) > MAX_DAYS_PER_LEAVE) {
+            errors.push(`${leavePath} 的请假天数超过 ${MAX_DAYS_PER_LEAVE} 天。`);
+            return;
+          }
+          const overlap = leaves.some(function (other) {
+            return other.startDate <= endDate && other.endDate >= startDate;
+          });
+          if (overlap) {
+            errors.push(`${leavePath} 的请假日期与同一课题的其他请假重叠。`);
+            return;
+          }
+        }
+        if (!leaveId) return;
+        leaves.push({
+          id: leaveId,
+          startDate,
+          endDate,
+          days: startDate && endDate ? rangeDays(startDate, endDate) : 0,
+          reason,
+          createdAt: leaveCreatedAt
+        });
+      });
+      leaves.sort(function (a, b) { return a.startDate.localeCompare(b.startDate); });
+
+      if (!planId) return;
+      plans.push({
+        id: planId,
+        title,
+        totalGoal,
+        stages,
+        leaves,
+        createdAt
+      });
+    });
+
+    if (goalCount > 50000) {
+      errors.push('一个数据文件最多包含 50000 个每日小目标。');
+    }
+    if (errors.length > 0) return { ok: false, errors };
+
+    let activePlanId = typeof input.activePlanId === 'string' ? input.activePlanId : null;
+    if (!activePlanId || !plans.some(function (plan) { return plan.id === activePlanId; })) {
+      activePlanId = plans[0] ? plans[0].id : null;
+    }
+    return {
+      ok: true,
+      db: {
+        format: FORMAT,
+        schemaVersion: SCHEMA_VERSION,
+        activePlanId,
+        plans
+      }
+    };
+  }
+
+  function extractJsonText(text) {
+    let source = String(text === undefined || text === null ? '' : text).replace(/^\uFEFF/, '').trim();
+    if (!source) return '';
+    source = source.replace(/^```(?:json|JSON)?\s*/, '').replace(/\s*```$/, '').trim();
+    if (source.startsWith('{') && source.endsWith('}')) return source;
+    const first = source.indexOf('{');
+    const last = source.lastIndexOf('}');
+    if (first >= 0 && last > first) return source.slice(first, last + 1);
+    return source;
+  }
+
+  function parseImportText(text, now) {
+    const source = extractJsonText(text);
+    if (!source) return { ok: false, errors: ['没有找到可导入的 JSON 内容。'] };
+    let parsed;
+    try {
+      parsed = JSON.parse(source);
+    } catch (error) {
+      return { ok: false, errors: ['这不是有效的 JSON：' + error.message] };
+    }
+    return normalizeDatabase(parsed, { now });
+  }
+
+  function serializeDatabase(db, now) {
+    const exported = clone(db);
+    return JSON.stringify({
+      format: FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt: isoNow(now),
+      activePlanId: exported.activePlanId,
+      plans: exported.plans
+    }, null, 2);
+  }
+
+  function localNoonIso(dateString) {
+    const parts = validDateParts(dateString);
+    if (!parts) return null;
+    const date = new Date(parts.year, parts.month - 1, parts.day, 20, 0, 0, 0);
+    return date.toISOString();
+  }
+
+  function createDemoPlan(now) {
+    const today = todayString(now);
+    const stamp = isoNow(now);
+    const plan = {
+      id: uid('p'),
+      title: '示例课题：社区书房观察',
+      totalGoal: '完成一份关于社区书房使用方式的田野调查',
+      createdAt: stamp,
+      leaves: [],
+      stages: []
+    };
+
+    function stage(title, daysAgo) {
+      return {
+        id: uid('s'),
+        title,
+        dailyGoals: [],
+        createdAt: localNoonIso(addDays(today, -daysAgo)) || stamp
+      };
+    }
+
+    function pendingGoal(title, dueOffset) {
+      return {
+        id: uid('g'),
+        title,
+        dueDate: addDays(today, dueOffset),
+        originalDueDate: addDays(today, dueOffset),
+        status: 'pending',
+        createdAt: stamp,
+        completedAt: null,
+        deferrals: [],
+        completionHistory: []
+      };
+    }
+
+    function completedGoal(title, daysAgo) {
+      const due = addDays(today, -daysAgo);
+      const finishedAt = localNoonIso(due) || stamp;
+      return {
+        id: uid('g'),
+        title,
+        dueDate: due,
+        originalDueDate: due,
+        status: 'completed',
+        createdAt: finishedAt,
+        completedAt: finishedAt,
+        deferrals: [],
+        completionHistory: [{ completedAt: finishedAt, reopenedAt: null }]
+      };
+    }
+
+    const first = stage('厘清问题与阅读文献', 7);
+    first.dailyGoals.push(
+      completedGoal('浏览近五年的相关文献', 4),
+      completedGoal('写下三个可以访谈的问题', 3),
+      completedGoal('整理出一页概念框架', 2)
+    );
+
+    const second = stage('进入现场收集材料', 2);
+    second.dailyGoals.push(
+      pendingGoal('在晚高峰观察一次座位使用', 0),
+      pendingGoal('和两位常客各聊十分钟', 0),
+      pendingGoal('拍下公告栏上的活动海报', 1)
+    );
+
+    const third = stage('整理材料并动笔', 0);
+    third.dailyGoals.push(
+      pendingGoal('把访谈录音转成要点笔记', 2),
+      pendingGoal('写出结果部分的初稿', 4)
+    );
+
+    plan.stages.push(first, second, third);
+    return plan;
+  }
+
+  return Object.freeze({
+    FORMAT,
+    SCHEMA_VERSION,
+    LIMITS,
+    createEmptyDatabase,
+    clone,
+    addDays,
+    diffDays,
+    rangeDays,
+    isDateString,
+    todayString,
+    isoNow,
+    addPlan,
+    makePlan,
+    makeStage,
+    makeDailyGoal,
+    findPlan,
+    findStage,
+    findGoal,
+    getActivePlan,
+    addStage,
+    updateStage,
+    addDailyGoal,
+    updateDailyGoal,
+    completeGoal,
+    reopenGoal,
+    addLeave,
+    removeLeave,
+    isOnLeave,
+    getActiveLeave,
+    getUpcomingLeaves,
+    nextAvailableDate,
+    deleteDailyGoal,
+    deleteStage,
+    deletePlan,
+    stageProgress,
+    planProgress,
+    sortDailyGoals,
+    todayPendingForPlan,
+    todayPendingCount,
+    settleDatabase,
+    normalizeDatabase,
+    parseImportText,
+    extractJsonText,
+    serializeDatabase,
+    createDemoPlan
+  });
+}));
+
+</script>
+  <script>
+(function () {
+  'use strict';
+
+  var Core = window.ShijiCore;
+  var DB_KEY = 'shiji.db.v1';
+  var BACKUP_KEY = 'shiji.backup.v1';
+  var RAW_BACKUP_KEY = 'shiji.raw-backup.v1';
+  var APP_VERSION = '0.1.0';
+
+  var WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  var CN_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+
+  var ICONS = {
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    edit: '<path d="M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3Z"/><path d="m13.5 7.5 3 3"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/>',
+    check: '<path d="m5 12 4.5 4.5L19 7"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/>',
+    moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>',
+    spark: '<path d="m12 3 1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6L12 3Z"/><path d="m19 15.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/>',
+    download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/>',
+    copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    upload: '<path d="M12 16V4m0 0L8 8m4-4 4 4M5 20h14"/>',
+    paste: '<rect x="7" y="4" width="10" height="4" rx="1.3"/><path d="M7 6H5.5A2.5 2.5 0 0 0 3 8.5v10A2.5 2.5 0 0 0 5.5 21h13a2.5 2.5 0 0 0 2.5-2.5v-10A2.5 2.5 0 0 0 18.5 6H17"/><path d="M8 12h8M8 16h5"/>',
+    restore: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/>',
+    demo: '<path d="M4 19h5v-5h5v-5h5V6h2"/><path d="M3 21h18"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8h.01"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    warning: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/>'
+  };
+
+  var dom = {};
+  var state = {
+    db: Core.createEmptyDatabase(),
+    view: 'plan',
+    today: Core.todayString(),
+    checking: false
+  };
+  var sheetCloseCallback = null;
+  var toastTimer = null;
+  var celebrationTimer = null;
+  var lastRefreshDay = state.today;
+
+  /* ---------- basic helpers ---------- */
+
+  function esc(value) {
+    return String(value === undefined || value === null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function icon(name, className) {
+    var body = ICONS[name] || '';
+    return '<svg class="icon' + (className ? ' ' + className : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + body + '</svg>';
+  }
+
+  function pad2(value) {
+    return String(value).padStart(2, '0');
+  }
+
+  function dateParts(dateString) {
+    var bits = String(dateString).split('-').map(Number);
+    return { year: bits[0], month: bits[1], day: bits[2] };
+  }
+
+  function weekdayName(dateString) {
+    var parts = dateParts(dateString);
+    return WEEKDAYS[new Date(parts.year, parts.month - 1, parts.day).getDay()];
+  }
+
+  function formatMonthDay(dateString) {
+    var parts = dateParts(dateString);
+    return parts.month + '月' + parts.day + '日';
+  }
+
+  function formatShortDate(dateString) {
+    var parts = dateParts(dateString);
+    var prefix = dateString.slice(0, 4) !== state.today.slice(0, 4) ? parts.year + '年' : '';
+    return prefix + parts.month + '月' + parts.day + '日';
+  }
+
+  function formatHeaderDate(dateString) {
+    return formatMonthDay(dateString) + ' ' + weekdayName(dateString);
+  }
+
+  function taskDateLabel(dateString, withWeekday) {
+    if (dateString === state.today) return '今天';
+    if (dateString === Core.addDays(state.today, 1)) return '明天';
+    return formatShortDate(dateString) + (withWeekday ? ' ' + weekdayName(dateString) : '');
+  }
+
+  function formatDateSpan(startDate, endDate) {
+    if (startDate === endDate) return formatShortDate(startDate);
+    var start = dateParts(startDate);
+    var end = dateParts(endDate);
+    var prefix = start.year !== Number(state.today.slice(0, 4)) ? start.year + '年' : '';
+    if (start.year === end.year) {
+      if (start.month === end.month) {
+        return prefix + start.month + '月' + start.day + '日–' + end.day + '日';
+      }
+      return prefix + start.month + '月' + start.day + '日–' + end.month + '月' + end.day + '日';
+    }
+    return formatShortDate(startDate) + '–' + formatShortDate(endDate);
+  }
+
+  function formatIsoStamp(iso, withTime) {
+    if (!iso) return '';
+    var date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    var prefix = date.getFullYear() !== Number(state.today.slice(0, 4)) ? date.getFullYear() + '年' : '';
+    var base = prefix + (date.getMonth() + 1) + '月' + date.getDate() + '日';
+    if (withTime) base += ' ' + pad2(date.getHours()) + ':' + pad2(date.getMinutes());
+    return base;
+  }
+
+  function completionDateLabel(iso) {
+    if (!iso) return '';
+    var date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return '';
+    return formatIsoStamp(iso, false) + '完成';
+  }
+
+  function fileStamp(date) {
+    return date.getFullYear() + pad2(date.getMonth() + 1) + pad2(date.getDate()) + '-' + pad2(date.getHours()) + pad2(date.getMinutes());
+  }
+
+  function chineseNumber(value) {
+    if (value <= 0 || value > 99) return String(value);
+    if (value < 10) return CN_DIGITS[value];
+    if (value === 10) return '十';
+    if (value < 20) return '十' + CN_DIGITS[value % 10];
+    var tens = Math.floor(value / 10);
+    var ones = value % 10;
+    return CN_DIGITS[tens] + '十' + (ones ? CN_DIGITS[ones] : '');
+  }
+
+  function stageOrdinal(index) {
+    return '第' + chineseNumber(index + 1) + '阶段';
+  }
+
+  function todayCount() {
+    return Core.todayPendingCount(state.db, state.today);
+  }
+
+  function deltaText(goal) {
+    var delta = Core.diffDays(goal.originalDueDate, goal.dueDate);
+    if (delta > 0) return '原定 ' + formatShortDate(goal.originalDueDate) + '，顺延 ' + delta + ' 天';
+    if (delta < 0) return '原定 ' + formatShortDate(goal.originalDueDate) + '，提前 ' + Math.abs(delta) + ' 天';
+    return '';
+  }
+
+  function readJsonStorage(key) {
+    try {
+      var raw = window.localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_error) {
+      return null;
+    }
+  }
+
+  function readBackup() {
+    var backup = readJsonStorage(BACKUP_KEY);
+    if (!backup || typeof backup !== 'object' || !backup.data) return null;
+    return backup;
+  }
+
+  function persist() {
+    try {
+      window.localStorage.setItem(DB_KEY, JSON.stringify(state.db));
+      return true;
+    } catch (error) {
+      showToast('无法保存到浏览器本地存储。请先导出备份，避免关闭页面后丢失。', 'danger', '', null, 7000);
+      return false;
+    }
+  }
+
+  function saveBackup(reason) {
+    var backup = {
+      savedAt: new Date().toISOString(),
+      reason: reason || '',
+      data: Core.clone(state.db)
+    };
+    try {
+      window.localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  }
+
+  function loadDatabaseFromStorage() {
+    var raw;
+    try {
+      raw = window.localStorage.getItem(DB_KEY);
+    } catch (error) {
+      return { db: Core.createEmptyDatabase(), error: '浏览器不允许访问本地存储。' };
+    }
+    if (!raw) return { db: Core.createEmptyDatabase() };
+    try {
+      var parsed = JSON.parse(raw);
+      var result = Core.normalizeDatabase(parsed, { now: new Date() });
+      if (!result.ok) throw new Error(result.errors.slice(0, 3).join('；'));
+      return { db: result.db };
+    } catch (error) {
+      try {
+        window.localStorage.setItem(RAW_BACKUP_KEY, raw);
+      } catch (_ignore) {
+        /* The raw copy is a convenience only. */
+      }
+      return {
+        db: Core.createEmptyDatabase(),
+        error: '浏览器里的旧数据无法读取，已暂存原始内容。可以导入备份或重新开始。'
+      };
+    }
+  }
+
+  /* ---------- chrome, toast, celebration ---------- */
+
+  function makeFavicon(hasDot) {
+    var svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">',
+      '<rect width="64" height="64" rx="16" fill="#143B40"/>',
+      '<rect x="9" y="40" width="11" height="14" rx="3" fill="#F5F2E7" opacity=".58"/>',
+      '<rect x="21" y="31" width="11" height="23" rx="3" fill="#F5F2E7" opacity=".76"/>',
+      '<rect x="33" y="21" width="11" height="33" rx="3" fill="#F5F2E7" opacity=".92"/>',
+      '<rect x="45" y="11" width="11" height="43" rx="3" fill="#EAB84A"/>',
+      hasDot ? '<circle cx="54" cy="11" r="10" fill="#E05239" stroke="#F7FBF6" stroke-width="3"/>' : '',
+      '</svg>'
+    ].join('');
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function updateChrome(options) {
+    var count = todayCount();
+    var plan = Core.getActivePlan(state.db);
+    document.body.dataset.view = state.view;
+    document.body.dataset.theme = state.view === 'completion' ? 'night' : 'paper';
+
+    dom.headerDate.textContent = formatHeaderDate(state.today);
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute('content', state.view === 'completion' ? '#10242B' : '#EAF1EC');
+
+    var showTabs = state.view !== 'profile' && state.db.plans.length > 0;
+    dom.planTabsWrap.hidden = !showTabs;
+    if (showTabs) {
+      var tabs = state.db.plans.map(function (item) {
+        var active = plan && item.id === plan.id;
+        var complete = Core.planProgress(item).isComplete;
+        return '<button type="button" class="plan-tab' + (active ? ' is-active' : '') + (complete ? ' is-complete' : '') +
+          '" data-action="switch-plan" data-plan-id="' + esc(item.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+          '<span class="plan-tab-label">' + esc(item.title) + '</span>' +
+          (complete ? '<span class="plan-tab-lit" aria-hidden="true"></span>' : '') +
+          '</button>';
+      }).join('');
+      dom.planTabs.innerHTML = tabs +
+        '<button type="button" class="plan-tab plan-tab--add" data-action="new-plan" aria-label="新建课题">' +
+        icon('plus') + '<span>新建</span></button>';
+    } else {
+      dom.planTabs.innerHTML = '';
+    }
+
+    Array.prototype.forEach.call(dom.navButtons, function (button) {
+      var active = button.dataset.view === state.view;
+      button.classList.toggle('is-active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+
+    dom.navDot.hidden = count === 0;
+    dom.navPlan.setAttribute('aria-label', count > 0 ? '计划，今天还有 ' + count + ' 个小目标' : '计划');
+    document.title = count > 0 ? '拾级｜今天还有 ' + count + ' 项待完成' : '拾级';
+    dom.favicon.setAttribute('href', makeFavicon(count > 0));
+
+    try {
+      if (count > 0 && typeof navigator.setAppBadge === 'function') {
+        var badgeResult = navigator.setAppBadge(count);
+        if (badgeResult && typeof badgeResult.catch === 'function') badgeResult.catch(function () {});
+      } else if (count === 0 && typeof navigator.clearAppBadge === 'function') {
+        var clearResult = navigator.clearAppBadge();
+        if (clearResult && typeof clearResult.catch === 'function') clearResult.catch(function () {});
+      }
+    } catch (_error) {
+      /* Badging is a progressive enhancement only. */
+    }
+
+    if (options && options.scrollTab) {
+      window.requestAnimationFrame(function () {
+        var activeTab = dom.planTabs.querySelector('.plan-tab.is-active');
+        if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+          activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+        }
+      });
+    }
+    if (options && options.focusActiveTab) {
+      window.requestAnimationFrame(function () {
+        var activeTab = dom.planTabs.querySelector('.plan-tab.is-active');
+        if (activeTab) activeTab.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function showToast(message, tone, actionLabel, onAction, duration) {
+    window.clearTimeout(toastTimer);
+    dom.toastRegion.innerHTML =
+      '<div class="toast' + (tone ? ' toast--' + tone : '') + '">' +
+      '<span class="toast-message">' + esc(message) + '</span>' +
+      (actionLabel ? '<button type="button" class="toast-action">' + esc(actionLabel) + '</button>' : '') +
+      '</div>';
+    if (actionLabel) {
+      var actionButton = dom.toastRegion.querySelector('.toast-action');
+      actionButton.addEventListener('click', function () {
+        window.clearTimeout(toastTimer);
+        hideToast();
+        if (typeof onAction === 'function') onAction();
+      });
+    }
+    toastTimer = window.setTimeout(hideToast, duration || 4500);
+  }
+
+  function hideToast() {
+    window.clearTimeout(toastTimer);
+    dom.toastRegion.innerHTML = '';
+  }
+
+  function showCelebration() {
+    hideCelebration();
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    dom.celebrationRegion.innerHTML =
+      '<div class="summit-moment' + (reduced ? ' is-static' : '') + '" aria-hidden="true">' +
+      '<span class="summit-moment__halo"></span>' +
+      '<span class="summit-moment__seal">登顶</span>' +
+      '<span class="summit-moment__text">总目标已点亮</span>' +
+      '</div>';
+    celebrationTimer = window.setTimeout(function () {
+      dom.celebrationRegion.innerHTML = '';
+    }, reduced ? 1100 : 1900);
+  }
+
+  function hideCelebration() {
+    window.clearTimeout(celebrationTimer);
+    dom.celebrationRegion.innerHTML = '';
+  }
+
+  /* ---------- shared pieces ---------- */
+
+  function renderStairMeter(progress) {
+    var fraction = progress.totalDaily > 0 ? progress.completedDaily / progress.totalDaily : 0;
+    var heights = [10, 16, 22, 28, 34, 40];
+    var bars = heights.map(function (height, index) {
+      var fill = Math.max(0, Math.min(1, fraction * heights.length - index)) * 100;
+      return '<span class="stair-meter__bar" style="--bar-height:' + height + 'px"><span style="height:' + fill.toFixed(1) + '%"></span></span>';
+    }).join('');
+    return '<div class="stair-meter" role="img" aria-label="总进度 ' + Math.round(fraction * 100) + '%">' + bars + '</div>';
+  }
+
+  function heroStatus(plan, progress, dueToday) {
+    var complete = progress.isComplete;
+    var activeLeave = Core.getActiveLeave(plan, state.today);
+    var allToday = todayCount();
+    var others = Math.max(0, allToday - dueToday);
+    if (complete) {
+      return '<span class="status-note status-note--done">' + icon('check') + '全部小目标已点亮</span>';
+    }
+    if (activeLeave) {
+      return '<span class="status-note status-note--leave">' + icon('moon') + '请假中，今日暂停</span>';
+    }
+    if (dueToday > 0) {
+      return '<span class="status-note status-note--today"><span class="status-dot" aria-hidden="true"></span>今天还有 ' + dueToday + ' 个小目标待完成' +
+        (others > 0 ? '，其它课题还有 ' + others + ' 项' : '') + '</span>';
+    }
+    if (others > 0) {
+      return '<span class="status-note status-note--quiet">' + icon('spark') + '本课题今天没有待办，其它课题还有 ' + others + ' 项</span>';
+    }
+    return '<span class="status-note status-note--quiet">' + icon('spark') + '今天没有待完成的小目标</span>';
+  }
+
+  function renderHero(plan, progress, options) {
+    var mode = options.mode;
+    var dueToday = Core.todayPendingForPlan(plan, state.today);
+    var lit = mode === 'completion' && progress.isComplete;
+    var activeLeave = Core.getActiveLeave(plan, state.today);
+    var style = '';
+    if (lit && typeof options.delay === 'number') style = ' style="--delay:' + options.delay + 'ms"';
+    var actions = '<button type="button" class="hero-action" data-action="edit-plan">' + icon('edit') + '<span>编辑课题</span></button>';
+    if (!progress.isComplete && !activeLeave) {
+      actions += '<button type="button" class="hero-action" data-action="open-leave">' + icon('moon') + '<span>请假</span></button>';
+    }
+    var progressCopy = progress.totalDaily === 0
+      ? '<strong>—</strong><span>还没有小目标</span>'
+      : '<strong>' + progress.completedDaily + '<span class="progress-sep"> / </span>' + progress.totalDaily + '</strong><span>小目标已点亮</span>';
+
+    return '<section class="goal-hero' + (lit ? ' is-lit' : '') + '"' + style + ' aria-label="总目标">' +
+      '<div class="hero-top">' +
+        '<span class="hero-label"><span class="hero-label-mark" aria-hidden="true"></span>总目标</span>' +
+        '<div class="hero-actions">' + actions + '</div>' +
+      '</div>' +
+      '<h2 class="goal-statement">' + esc(plan.totalGoal) + '</h2>' +
+      '<div class="hero-progress">' +
+        renderStairMeter(progress) +
+        '<div class="progress-copy">' + progressCopy + '</div>' +
+      '</div>' +
+      '<div class="hero-status">' + heroStatus(plan, progress, dueToday) + '</div>' +
+    '</section>';
+  }
+
+  function renderUpcomingLeaves(plan) {
+    var upcoming = Core.getUpcomingLeaves(plan, state.today);
+    if (!upcoming.length) return '';
+    return '<div class="leave-notes" aria-label="已安排的请假">' + upcoming.map(function (leave) {
+      return '<div class="leave-note">' + icon('calendar') +
+        '<span>已安排请假 ' + esc(formatDateSpan(leave.startDate, leave.endDate)) + '，共 ' + leave.days + ' 天</span></div>';
+    }).join('') + '</div>';
+  }
+
+  function renderLeavePaused(leave) {
+    return '<section class="leave-pause" aria-label="请假暂停">' +
+      '<span class="leave-pause__icon" aria-hidden="true">' + icon('moon') + '</span>' +
+      '<div class="leave-pause__copy">' +
+        '<span class="leave-chip">请假中</span>' +
+        '<h2>今天先停一停。</h2>' +
+        '<p class="leave-pause__reason">“' + esc(leave.reason) + '”</p>' +
+        '<p class="leave-pause__dates">' + esc(formatDateSpan(leave.startDate, leave.endDate)) + '，共 ' + leave.days +
+          ' 天。计划已暂停，未完成的小目标已整体顺延。</p>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function renderSummit(plan, progress) {
+    return '<section class="summit-card" aria-label="课题已完成">' +
+      '<div class="summit-top">' +
+        '<span class="summit-kicker">课题完成</span>' +
+        '<button type="button" class="summit-edit" data-action="edit-plan">' + icon('edit') + '<span>编辑课题</span></button>' +
+      '</div>' +
+      '<div class="summit-main">' +
+        '<div class="summit-copy">' +
+          '<h2>拾级而上，已到顶。</h2>' +
+          '<p>「' + esc(plan.title) + '」的 ' + progress.completedDaily + ' 个小目标都已点亮。</p>' +
+        '</div>' +
+        '<div class="summit-seal" aria-hidden="true"><span>登顶</span></div>' +
+      '</div>' +
+      '<div class="summit-actions">' +
+        '<button type="button" class="btn btn-gold" data-action="set-view" data-view="completion">' + icon('spark') + '去完成页看看</button>' +
+        '<button type="button" class="btn btn-on-dark-ghost" data-action="add-stage">' + icon('plus') + '继续添加阶段</button>' +
+      '</div>' +
+    '</section>';
+  }
+
+  function welcomeArt() {
+    return '<svg class="welcome-art" viewBox="0 0 340 212" role="img" aria-label="拾级而上的台阶">' +
+      '<path d="M22 190H318" stroke="currentColor" stroke-width="1.4" opacity=".18"/>' +
+      '<path d="M32 190V166a6 6 0 0 1 6-6h46v-24a6 6 0 0 1 6-6h46v-24a6 6 0 0 1 6-6h46V76a6 6 0 0 1 6-6h46V46a6 6 0 0 1 6-6h42" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".3"/>' +
+      '<rect x="40" y="146" width="58" height="44" rx="9" fill="var(--primary)" opacity=".2"/>' +
+      '<rect x="98" y="116" width="58" height="74" rx="9" fill="var(--primary)" opacity=".32"/>' +
+      '<rect x="156" y="86" width="58" height="104" rx="9" fill="var(--primary)" opacity=".46"/>' +
+      '<rect x="214" y="56" width="58" height="134" rx="9" fill="var(--primary)" opacity=".62"/>' +
+      '<rect x="272" y="28" width="48" height="162" rx="9" fill="var(--gold)"/>' +
+      '<circle cx="307" cy="30" r="16" fill="var(--accent)"/>' +
+      '<circle cx="307" cy="30" r="4" fill="rgba(255,255,255,.55)"/>' +
+    '</svg>';
+  }
+
+  function renderWelcome() {
+    return '<section class="welcome">' +
+      '<div class="welcome-art-wrap">' + welcomeArt() + '</div>' +
+      '<h1>把大课题，<br>拆成今天的一小步。</h1>' +
+      '<p class="welcome-lead">定下一个总目标，分成阶段，再拆成每天的小目标。每完成一件，它就从计划里消失，在完成页亮起来。</p>' +
+      '<div class="welcome-actions">' +
+        '<button type="button" class="btn btn-primary btn-large" data-action="new-plan">' + icon('plus') + '新建第一个课题</button>' +
+        '<button type="button" class="btn btn-ghost" data-action="load-demo">' + icon('demo') + '先看看示例</button>' +
+      '</div>' +
+      '<p class="welcome-foot">' + icon('info') + '不需要账号，数据只保存在这个浏览器里。</p>' +
+    '</section>';
+  }
+
+  function renderFirstStageEmpty(plan) {
+    return '<section class="first-stage-empty">' +
+      '<span class="first-stage-empty__icon" aria-hidden="true">' + icon('plus') + '</span>' +
+      '<div>' +
+        '<h3>从第一级台阶开始</h3>' +
+        '<p>把总目标拆成几个阶段，再给每个阶段安排每天的小目标。</p>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary btn-small" data-action="add-stage">' + icon('plus') + '添加阶段</button>' +
+    '</section>';
+  }
+
+  function pendingMeta(goal) {
+    var dateClass = goal.dueDate === state.today ? ' is-today' : '';
+    var tag = '<span class="date-tag' + dateClass + '">' + icon('calendar') + esc(taskDateLabel(goal.dueDate, false)) + '</span>';
+    var delta = deltaText(goal);
+    if (delta) tag += '<span class="goal-origin">' + esc(delta) + '</span>';
+    return tag;
+  }
+
+  function completedMeta(goal) {
+    var tag = '<span class="date-tag is-done">' + icon('check') + esc(completionDateLabel(goal.completedAt)) + '</span>';
+    if (goal.originalDueDate !== goal.dueDate) {
+      tag += '<span class="goal-origin">' + esc(deltaText(goal)) + '</span>';
+    }
+    return tag;
+  }
+
+  function renderDailyRow(plan, stage, goal, options) {
+    var complete = goal.status === 'completed';
+    var lit = options.mode === 'completion' && complete;
+    var style = lit && typeof options.delay === 'number' ? ' style="--delay:' + options.delay + 'ms"' : '';
+    var mark = options.mode === 'plan'
+      ? '<label class="goal-check" title="标记完成">' +
+          '<input type="checkbox" data-check-goal data-plan-id="' + esc(plan.id) + '" data-stage-id="' + esc(stage.id) +
+          '" data-goal-id="' + esc(goal.id) + '" aria-label="完成：' + esc(goal.title) + '">' +
+          '<span class="check-box" aria-hidden="true">' + icon('check') + '</span>' +
+        '</label>'
+      : '<span class="goal-mark' + (lit ? ' is-lit' : '') + '" aria-hidden="true">' + (lit ? icon('check') : '') + '</span>';
+    var meta = complete ? completedMeta(goal) : pendingMeta(goal);
+    return '<li class="goal-row' + (lit ? ' is-lit' : '') + '"' + style + ' data-goal-id="' + esc(goal.id) + '">' +
+      mark +
+      '<button type="button" class="goal-open" data-action="open-goal" data-plan-id="' + esc(plan.id) +
+        '" data-stage-id="' + esc(stage.id) + '" data-goal-id="' + esc(goal.id) + '">' +
+        '<span class="goal-title">' + esc(goal.title) + '</span>' +
+        '<span class="goal-meta">' + meta + '</span>' +
+      '</button>' +
+    '</li>';
+  }
+
+  function renderStage(plan, stage, index, options) {
+    var mode = options.mode;
+    var progress = Core.stageProgress(stage);
+    var lit = mode === 'completion' && progress.isComplete;
+    var style = lit && typeof options.delay === 'number' ? ' style="--delay:' + options.delay + 'ms"' : '';
+    if (mode === 'completion' && progress.isComplete) {
+      var stageDelay = options.timeline ? nextTimelineDelay(options.timeline) : 0;
+      style = ' style="--delay:' + stageDelay + 'ms"';
+    }
+    var pending = stage.dailyGoals.filter(function (goal) { return goal.status === 'pending'; });
+    var goals = mode === 'plan' ? Core.sortDailyGoals(pending) : Core.sortDailyGoals(stage.dailyGoals);
+    var rows = goals.map(function (goal) {
+      var delay = null;
+      if (mode === 'completion' && goal.status === 'completed' && options.timeline) {
+        delay = nextTimelineDelay(options.timeline);
+      }
+      return renderDailyRow(plan, stage, goal, { mode: mode, delay: delay });
+    }).join('');
+    var countLabel = progress.total === 0 ? '待拆分' : progress.completed + ' / ' + progress.total;
+    var emptyNote = mode === 'completion' && goals.length === 0
+      ? '<p class="stage-empty-note">还没有拆分每日小目标</p>'
+      : '';
+    var addButton = mode === 'plan'
+      ? '<button type="button" class="add-daily" data-action="add-daily" data-stage-id="' + esc(stage.id) + '">' +
+          icon('plus') + '<span>添加小目标</span></button>'
+      : '';
+
+    return '<section class="stage' + (lit ? ' is-lit' : '') + '"' + style + ' data-stage-id="' + esc(stage.id) + '">' +
+      '<header class="stage-head">' +
+        '<div class="stage-heading">' +
+          '<span class="stage-ordinal">' + stageOrdinal(index) + '</span>' +
+          '<h3 class="stage-title">' + esc(stage.title) + '</h3>' +
+        '</div>' +
+        '<div class="stage-tools">' +
+          '<span class="stage-count">' + countLabel + '</span>' +
+          '<button type="button" class="icon-button icon-button--small" data-action="edit-stage" data-stage-id="' +
+            esc(stage.id) + '" aria-label="管理' + esc(stageOrdinal(index)) + '：' + esc(stage.title) + '" title="管理阶段">' +
+            icon('edit') + '</button>' +
+        '</div>' +
+      '</header>' +
+      (rows ? '<ul class="daily-list">' + rows + '</ul>' : emptyNote) +
+      addButton +
+    '</section>';
+  }
+
+  function nextTimelineDelay(timeline) {
+    var value = Math.min(timeline.order * 36, 1080);
+    timeline.order += 1;
+    return value;
+  }
+
+  function renderPlanView() {
+    var plan = Core.getActivePlan(state.db);
+    if (!plan) return renderWelcome();
+    var progress = Core.planProgress(plan);
+    var heading = '<h1 class="sr-only">计划：' + esc(plan.title) + '</h1>';
+    var activeLeave = Core.getActiveLeave(plan, state.today);
+    if (progress.isComplete) {
+      return '<div class="page page--plan">' + heading + renderSummit(plan, progress) + '</div>';
+    }
+    var html = '<div class="page page--plan">' + heading + renderHero(plan, progress, { mode: 'plan' });
+    if (activeLeave) {
+      html += renderLeavePaused(activeLeave);
+      html += renderUpcomingLeaves(plan);
+      html += '</div>';
+      return html;
+    }
+    html += renderUpcomingLeaves(plan);
+    if (plan.stages.length === 0) {
+      html += renderFirstStageEmpty(plan);
+    } else {
+      var visible = plan.stages.map(function (stage, index) {
+        return { stage: stage, index: index, progress: Core.stageProgress(stage) };
+      }).filter(function (entry) { return !entry.progress.isComplete; });
+      if (visible.length > 0) {
+        html += '<div class="stage-board">' + visible.map(function (entry) {
+          return renderStage(plan, entry.stage, entry.index, { mode: 'plan' });
+        }).join('') + '</div>';
+      }
+    }
+    html += '<button type="button" class="add-stage-button" data-action="add-stage">' + icon('plus') + '<span>添加阶段</span></button>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderCompletionEmpty() {
+    return '<div class="page page--completion">' +
+      '<h1 class="sr-only">完成</h1>' +
+      '<section class="night-empty">' +
+        '<div class="night-empty__art" aria-hidden="true">' +
+          '<svg viewBox="0 0 340 190"><path d="M28 170H312" stroke="currentColor" stroke-width="1.4" opacity=".18"/>' +
+          '<rect x="48" y="120" width="58" height="50" rx="9" fill="currentColor" opacity=".1"/>' +
+          '<rect x="106" y="88" width="58" height="82" rx="9" fill="currentColor" opacity=".13"/>' +
+          '<rect x="164" y="56" width="58" height="114" rx="9" fill="currentColor" opacity=".16"/>' +
+          '<rect x="222" y="28" width="58" height="142" rx="9" fill="none" stroke="currentColor" stroke-width="2" opacity=".38" stroke-dasharray="5 8"/>' +
+          '<circle cx="294" cy="46" r="15" fill="none" stroke="currentColor" stroke-width="2" opacity=".38"/></svg>' +
+        '</div>' +
+        '<h2>还没有可以点亮的台阶</h2>' +
+        '<p>先去计划页，定下一个总目标。完成的小目标会在这里一盏一盏亮起来。</p>' +
+        '<button type="button" class="btn btn-primary" data-action="set-view" data-view="plan">' + icon('plus') + '去计划页</button>' +
+      '</section>' +
+    '</div>';
+  }
+
+  function renderCompletionView() {
+    var plan = Core.getActivePlan(state.db);
+    if (!plan) return renderCompletionEmpty();
+    var progress = Core.planProgress(plan);
+    var timeline = { order: 0 };
+    var heroDelay = progress.isComplete ? nextTimelineDelay(timeline) : null;
+    var html = '<div class="page page--completion"><h1 class="sr-only">完成：' + esc(plan.title) + '</h1>' +
+      renderHero(plan, progress, { mode: 'completion', delay: heroDelay });
+    if (plan.stages.length === 0) {
+      html += '<section class="blueprint-empty"><p>这个课题还没有阶段目标。</p>' +
+        '<button type="button" class="btn btn-primary btn-small" data-action="set-view" data-view="plan">去计划页拆分</button></section>';
+    } else {
+      html += '<div class="stage-board stage-board--completion">' + plan.stages.map(function (stage, index) {
+        return renderStage(plan, stage, index, { mode: 'completion', timeline: timeline });
+      }).join('') + '</div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function actionRow(options) {
+    return '<button type="button" class="action-row' + (options.danger ? ' action-row--danger' : '') + '" data-action="' +
+      esc(options.action) + '"' + (options.disabled ? ' disabled' : '') + '>' +
+      '<span class="action-icon' + (options.danger ? ' is-danger' : '') + '" aria-hidden="true">' + icon(options.icon) + '</span>' +
+      '<span class="action-copy"><strong>' + esc(options.title) + '</strong><span>' + esc(options.subtitle) + '</span></span>' +
+      '<span class="action-chevron" aria-hidden="true">' + icon('chevron') + '</span>' +
+    '</button>';
+  }
+
+  function renderProfileView() {
+    var plans = state.db.plans;
+    var completed = 0;
+    var totalDaily = 0;
+    var inProgress = 0;
+    plans.forEach(function (plan) {
+      var progress = Core.planProgress(plan);
+      completed += progress.completedDaily;
+      totalDaily += progress.totalDaily;
+      if (!progress.isComplete) inProgress += 1;
+    });
+    var due = todayCount();
+    var backup = readBackup();
+    var backupSubtitle = backup
+      ? '最近保存在 ' + formatIsoStamp(backup.savedAt, true) + (backup.reason ? '，' + backup.reason : '')
+      : '导入、删除或清空之前会自动留下备份';
+    var hasPlans = plans.length > 0;
+    var dataRows = [
+      actionRow({ action: 'export-data', icon: 'download', title: '导出全部数据', subtitle: hasPlans ? '下载一个 JSON 备份文件' : '还没有可导出的课题', disabled: !hasPlans }),
+      actionRow({ action: 'copy-data', icon: 'copy', title: '复制全部数据', subtitle: hasPlans ? '复制成 JSON，可直接粘贴到对话里交给助手编辑' : '还没有可复制的课题', disabled: !hasPlans }),
+      actionRow({ action: 'import-file', icon: 'upload', title: '导入计划文件', subtitle: '选择 JSON 文件，先预览再导入' }),
+      actionRow({ action: 'import-paste', icon: 'paste', title: '粘贴数据导入', subtitle: '把助手返回的 JSON 直接粘贴进来' }),
+      actionRow({ action: 'restore-backup', icon: 'restore', title: '恢复上次备份', subtitle: backupSubtitle, disabled: !backup }),
+      actionRow({ action: 'load-demo', icon: 'demo', title: '载入示例课题', subtitle: '追加一个有完成记录的示例，不影响现有课题' }),
+      actionRow({ action: 'clear-all', icon: 'trash', title: '清空全部数据', subtitle: '删除所有课题，清空前会自动保存一次备份', disabled: !hasPlans, danger: true })
+    ].join('');
+
+    return '<div class="page page--profile">' +
+      '<section class="profile-head">' +
+        '<span class="profile-seal" aria-hidden="true">拾</span>' +
+        '<div><h1>我的拾级</h1><p>没有账号，没有云端。计划只住在这台设备的浏览器里。</p></div>' +
+      '</section>' +
+      '<section class="ledger" aria-label="数据概览">' +
+        '<div class="ledger-item"><span>今日待完成</span><strong' + (due > 0 ? ' class="is-hot"' : '') + '>' + due + '</strong></div>' +
+        '<div class="ledger-item"><span>已点亮小目标</span><strong>' + completed + '</strong></div>' +
+        '<div class="ledger-item"><span>进行中课题</span><strong>' + inProgress + '</strong></div>' +
+      '</section>' +
+      '<section class="profile-section">' +
+        '<header class="section-head"><h2>数据与备份</h2><p>导出的 JSON 可以发给我修改，再导入回来。</p></header>' +
+        '<div class="action-sheet">' + dataRows + '</div>' +
+      '</section>' +
+      '<section class="profile-section">' +
+        '<header class="section-head"><h2>提醒</h2></header>' +
+        '<div class="info-card info-card--reminder">' +
+          '<div class="info-card-head"><span class="info-card-icon" aria-hidden="true">' + icon('clock') + '</span>' +
+            '<div><h3>定时提醒与闹铃</h3><span class="status-pill">App 版开放</span></div></div>' +
+          '<p>测试版不发系统通知，也没有闹铃。今天有待完成的小目标时，底部的「计划」图标会亮起红点，全部完成后熄灭。</p>' +
+          '<p class="info-fine">部分浏览器支持时，会尝试把待办数量同步到桌面图标角标；普通网页无法保证这一点。</p>' +
+        '</div>' +
+      '</section>' +
+      '<section class="profile-section">' +
+        '<header class="section-head"><h2>关于</h2></header>' +
+        '<div class="info-card">' +
+          '<p class="about-version">拾级 ' + APP_VERSION + ' · 网页测试版</p>' +
+          '<p>把网址发给朋友后，他们打开的是一份自己的空白手账，不会看到你的课题，也不需要注册账号。想共用某个课题，可以导出文件发给对方导入。</p>' +
+          '<p class="info-fine">清除浏览器数据或更换设备前，请先导出备份。数据文件格式：shiji-goals v' + Core.SCHEMA_VERSION + '。</p>' +
+        '</div>' +
+      '</section>' +
+    '</div>';
+  }
+
+  function renderMain() {
+    if (state.view === 'completion') {
+      dom.main.innerHTML = renderCompletionView();
+    } else if (state.view === 'profile') {
+      dom.main.innerHTML = renderProfileView();
+    } else {
+      dom.main.innerHTML = renderPlanView();
+    }
+  }
+
+  function renderAll(options) {
+    var opts = options || {};
+    var previousScroll = window.scrollY;
+    state.today = Core.todayString(new Date());
+    var settled = Core.settleDatabase(state.db, new Date());
+    if (settled) persist();
+    renderMain();
+    updateChrome({ scrollTab: !!opts.scrollTab, focusActiveTab: !!opts.focusActiveTab });
+    if (opts.scroll === 'top') {
+      window.scrollTo(0, 0);
+    } else if (opts.scroll === 'preserve' && typeof previousScroll === 'number') {
+      window.scrollTo(0, previousScroll);
+    }
+    if (opts.focusAfterCheck && typeof opts.checkStageId === 'string') {
+      restoreFocusAfterCheck(opts.checkStageId);
+    }
+  }
+
+  function restoreFocusAfterCheck(stageId) {
+    var next = null;
+    var boxes = dom.main.querySelectorAll('input[data-check-goal]');
+    for (var index = 0; index < boxes.length; index += 1) {
+      if (boxes[index].dataset.stageId === stageId) {
+        next = boxes[index];
+        break;
+      }
+    }
+    if (!next) {
+      var addButtons = dom.main.querySelectorAll('[data-action="add-daily"]');
+      for (var buttonIndex = 0; buttonIndex < addButtons.length; buttonIndex += 1) {
+        if (addButtons[buttonIndex].dataset.stageId === stageId) {
+          next = addButtons[buttonIndex];
+          break;
+        }
+      }
+    }
+    if (!next) next = dom.main.querySelector('[data-action="add-stage"]');
+    if (!next) next = dom.main;
+    try {
+      next.focus({ preventScroll: true });
+    } catch (_error) {
+      next.focus();
+    }
+  }
+
+  /* ---------- sheets and confirms ---------- */
+
+  function closeSheet() {
+    if (dom.sheet.open) dom.sheet.close();
+  }
+
+  function showSheet(config) {
+    var content = dom.sheetContent;
+    content.classList.toggle('sheet--wide', !!config.wide);
+    content.innerHTML =
+      '<header class="sheet-head">' +
+        '<div class="sheet-heading">' +
+          '<h2 id="sheetTitle">' + esc(config.title || '') + '</h2>' +
+          (config.subtitle ? '<p class="sheet-subtitle">' + esc(config.subtitle) + '</p>' : '') +
+        '</div>' +
+        '<button type="button" class="icon-button sheet-close" aria-label="关闭">' + icon('close') + '</button>' +
+      '</header>' +
+      '<div class="sheet-body">' + (config.bodyHtml || '') + '</div>' +
+      (config.footerHtml ? '<footer class="sheet-foot">' + config.footerHtml + '</footer>' : '');
+    content.scrollTop = 0;
+    var closeButton = content.querySelector('.sheet-close');
+    if (closeButton) closeButton.addEventListener('click', closeSheet);
+    if (!dom.sheet.open) {
+      dom.sheet.showModal();
+      document.body.classList.add('modal-open');
+    }
+    if (typeof config.onMount === 'function') config.onMount(content);
+    var focusTarget = null;
+    if (config.initialFocus) focusTarget = content.querySelector(config.initialFocus);
+    if (!focusTarget) focusTarget = content.querySelector('[data-autofocus]');
+    if (!focusTarget) focusTarget = content.querySelector('.sheet-body input:not([type="hidden"]), .sheet-body textarea, .sheet-body select');
+    if (!focusTarget) focusTarget = content.querySelector('.sheet-close');
+    if (focusTarget) {
+      window.setTimeout(function () {
+        try {
+          if (document.activeElement !== focusTarget) focusTarget.focus({ preventScroll: true });
+        } catch (_error) {
+          focusTarget.focus();
+        }
+      }, 20);
+    }
+  }
+
+  function setFormError(scope, message) {
+    var errorBox = scope.querySelector('[data-form-error]');
+    if (!errorBox) {
+      if (message) showToast(message, 'danger');
+      return;
+    }
+    errorBox.textContent = message || '';
+    errorBox.hidden = !message;
+    if (message) {
+      errorBox.setAttribute('tabindex', '-1');
+      try {
+        errorBox.focus({ preventScroll: true });
+        errorBox.scrollIntoView({ block: 'nearest' });
+      } catch (_error) {
+        /* focusing and scrolling are progressive conveniences */
+      }
+    }
+  }
+
+  function showConfirm(options) {
+    var tone = options.tone || 'danger';
+    var buttonClass = tone === 'danger' ? 'btn-danger' : 'btn-primary';
+    showSheet({
+      title: options.title,
+      subtitle: options.subtitle || '',
+      bodyHtml: '<div class="confirm-copy">' + options.messageHtml + '</div>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-confirm-cancel data-autofocus>' + esc(options.cancelLabel || '取消') + '</button>' +
+        '<button type="button" class="btn ' + buttonClass + '" data-confirm-ok>' + esc(options.confirmLabel || '确定') + '</button>',
+      onMount: function (root) {
+        root.querySelector('[data-confirm-cancel]').addEventListener('click', closeSheet);
+        root.querySelector('[data-confirm-ok]').addEventListener('click', function () {
+          if (typeof options.onConfirm === 'function') options.onConfirm();
+        });
+      }
+    });
+  }
+
+  function makeLabel(text) {
+    return '「' + esc(text) + '」';
+  }
+
+  function openPlanForm(mode, planId) {
+    var isEdit = mode === 'edit';
+    var plan = isEdit ? Core.findPlan(state.db, planId) : null;
+    if (isEdit && !plan) {
+      showToast('找不到这个课题。', 'danger');
+      return;
+    }
+    var manageHtml = '';
+    if (isEdit) {
+      var stageRows = plan.stages.map(function (stage, index) {
+        var progress = Core.stageProgress(stage);
+        var stageProgressText = progress.total === 0
+          ? '还没有小目标'
+          : (progress.isComplete ? '全部 ' + progress.total + ' 个小目标已点亮' : '已点亮 ' + progress.completed + ' / ' + progress.total + ' 个小目标');
+        return '<li class="manage-row">' +
+          '<div class="manage-copy"><strong>' + esc(stageOrdinal(index)) + '　' + esc(stage.title) + '</strong>' +
+          '<span>' + stageProgressText + '</span></div>' +
+          '<div class="manage-actions">' +
+            '<button type="button" class="mini-button" data-manage="add-daily" data-stage-id="' + esc(stage.id) + '">加小目标</button>' +
+            '<button type="button" class="mini-button" data-manage="edit-stage" data-stage-id="' + esc(stage.id) + '">编辑</button>' +
+            '<button type="button" class="mini-button mini-button--quiet" data-manage="delete-stage" data-stage-id="' + esc(stage.id) + '">删除</button>' +
+          '</div>' +
+        '</li>';
+      }).join('');
+      var leaveRows = plan.leaves.slice().sort(function (a, b) {
+        return b.startDate.localeCompare(a.startDate);
+      }).map(function (leave) {
+        var status = leave.endDate < state.today ? '已结束' : (leave.startDate <= state.today ? '进行中' : '未开始');
+        var canRemove = leave.startDate > state.today;
+        return '<li class="manage-row manage-row--leave">' +
+          '<div class="manage-copy"><strong>' + esc(formatDateSpan(leave.startDate, leave.endDate)) + '，共 ' + leave.days + ' 天</strong>' +
+          '<span>' + esc(leave.reason) + ' · ' + status + '</span></div>' +
+          (canRemove
+            ? '<div class="manage-actions"><button type="button" class="mini-button mini-button--quiet" data-manage="remove-leave" data-leave-id="' + esc(leave.id) + '">删除</button></div>'
+            : '') +
+        '</li>';
+      }).join('');
+      manageHtml =
+        '<section class="manage-block">' +
+          '<div class="manage-head"><h3>阶段目标</h3>' +
+            '<button type="button" class="mini-link" data-manage="add-stage">' + icon('plus') + '新增阶段</button></div>' +
+          (stageRows ? '<ul class="manage-list">' + stageRows + '</ul>' : '<p class="empty-hint">还没有阶段目标。</p>') +
+        '</section>' +
+        '<section class="manage-block">' +
+          '<div class="manage-head"><h3>请假记录</h3>' +
+          (!Core.planProgress(plan).isComplete
+              ? '<button type="button" class="mini-link" data-manage="add-leave">' + icon('plus') + '新建请假</button>'
+              : '') +
+          '</div>' +
+          (leaveRows ? '<ul class="manage-list">' + leaveRows + '</ul>' : '<p class="empty-hint">还没有请假记录。</p>') +
+        '</section>' +
+        '<section class="danger-block">' +
+          '<button type="button" class="danger-link" data-manage="delete-plan">' + icon('trash') + '删除这个课题</button>' +
+        '</section>';
+    }
+
+    var bodyHtml =
+      '<form id="planForm" class="form" autocomplete="off">' +
+        '<div class="field">' +
+          '<label for="planTitleInput">课题名称</label>' +
+          '<input id="planTitleInput" name="title" class="input" type="text" required maxlength="' + Core.LIMITS.planTitle +
+            '" placeholder="例如：城市书房观察…" value="' + esc(plan ? plan.title : '') + '" data-autofocus>' +
+          '<p class="field-hint">显示在顶部的滑动栏里。</p>' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="planTotalInput">总目标</label>' +
+          '<textarea id="planTotalInput" name="totalGoal" class="textarea" rows="3" required maxlength="' + Core.LIMITS.totalGoal +
+            '" placeholder="例如：完成一份能投稿的田野调查…">' + esc(plan ? plan.totalGoal : '') + '</textarea>' +
+        '</div>' +
+        '<div class="form-error" data-form-error hidden role="alert"></div>' +
+        manageHtml +
+      '</form>';
+
+    showSheet({
+      title: isEdit ? '编辑课题' : '新建课题',
+      subtitle: isEdit ? '可以修改名称、总目标，或管理阶段和请假记录。' : '先定一个总目标，之后可以在里面添加阶段和每天的小目标。',
+      bodyHtml: bodyHtml,
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>' +
+        '<button type="submit" form="planForm" class="btn btn-primary">' + (isEdit ? '保存修改' : '创建课题') + '</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var form = root.querySelector('#planForm');
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          setFormError(root, '');
+          var title = form.querySelector('#planTitleInput').value;
+          var totalGoal = form.querySelector('#planTotalInput').value;
+          try {
+            if (isEdit) {
+              var cleanTitle = title.replace(/\s+/g, ' ').trim();
+              var cleanTotal = totalGoal.replace(/\r\n?/g, '\n').trim();
+              if (!cleanTitle) throw new Error('请填写课题名称。');
+              if (!cleanTotal) throw new Error('请填写总目标。');
+              if (cleanTitle.length > Core.LIMITS.planTitle) throw new Error('课题名称不能超过 ' + Core.LIMITS.planTitle + ' 个字。');
+              if (cleanTotal.length > Core.LIMITS.totalGoal) throw new Error('总目标不能超过 ' + Core.LIMITS.totalGoal + ' 个字。');
+              plan.title = cleanTitle;
+              plan.totalGoal = cleanTotal;
+              persist();
+              closeSheet();
+              renderAll({ scroll: 'preserve' });
+              showToast('课题已保存。');
+            } else {
+              var created = Core.addPlan(state.db, { title: title, totalGoal: totalGoal }, new Date());
+              if (!persist()) {
+                Core.deletePlan(state.db, created.id);
+                throw new Error('当前浏览器无法保存数据，请检查本地存储是否可用。');
+              }
+              closeSheet();
+              state.view = 'plan';
+              renderAll({ scroll: 'top', scrollTab: true });
+              showToast('课题已创建。');
+            }
+          } catch (error) {
+            setFormError(root, error.message);
+          }
+        });
+        if (isEdit) {
+          root.addEventListener('click', function (event) {
+            var button = event.target instanceof Element ? event.target.closest('[data-manage]') : null;
+            if (!button) return;
+            var kind = button.dataset.manage;
+            if (kind === 'add-stage') requestAddStage(plan.id);
+            else if (kind === 'edit-stage') openStageForm('edit', plan.id, button.dataset.stageId);
+            else if (kind === 'add-daily') requestAddDaily(plan.id, button.dataset.stageId);
+            else if (kind === 'delete-stage') requestDeleteStage(plan.id, button.dataset.stageId);
+            else if (kind === 'add-leave') openLeaveForm(plan.id);
+            else if (kind === 'remove-leave') requestRemoveLeave(plan.id, button.dataset.leaveId);
+            else if (kind === 'delete-plan') requestDeletePlan(plan.id);
+          });
+        }
+      }
+    });
+  }
+
+  function openStageForm(mode, planId, stageId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) {
+      showToast('找不到这个课题。', 'danger');
+      return;
+    }
+    var isEdit = mode === 'edit';
+    var stage = isEdit ? Core.findStage(plan, stageId) : null;
+    if (isEdit && !stage) {
+      showToast('找不到这个阶段。', 'danger');
+      return;
+    }
+    var index = isEdit ? plan.stages.indexOf(stage) : plan.stages.length;
+    var progress = isEdit ? Core.stageProgress(stage) : null;
+    var manageHtml = '';
+    if (isEdit) {
+      manageHtml =
+        '<section class="manage-block">' +
+          '<div class="manage-head"><h3>每日小目标</h3>' +
+            '<button type="button" class="mini-link" data-stage-add-daily>' + icon('plus') + '加一个小目标</button></div>' +
+          '<p class="empty-hint">' + (progress.total === 0
+            ? '这个阶段还没有每日小目标。'
+            : '共 ' + progress.total + ' 个，已点亮 ' + progress.completed + ' 个。' +
+              (progress.isComplete ? '这个阶段已经点亮。' : '')) + '</p>' +
+        '</section>' +
+        '<section class="danger-block">' +
+          '<button type="button" class="danger-link" data-stage-delete>' + icon('trash') + '删除这个阶段</button>' +
+        '</section>';
+    }
+    showSheet({
+      title: isEdit ? '管理阶段' : '添加阶段',
+      subtitle: isEdit ? stageOrdinal(index) : '给总目标加一级台阶。',
+      bodyHtml:
+        '<form id="stageForm" class="form" autocomplete="off">' +
+          '<div class="field">' +
+            '<label for="stageTitleInput">阶段目标</label>' +
+            '<input id="stageTitleInput" name="stageTitle" class="input" type="text" required maxlength="' + Core.LIMITS.stageTitle +
+              '" placeholder="例如：厘清问题与阅读文献…" value="' + esc(stage ? stage.title : '') + '" data-autofocus>' +
+          '</div>' +
+          '<p class="field-hint">' + (isEdit
+            ? '修改阶段名称不会改变它是否点亮；阶段由下面小目标的完成情况自动决定。'
+            : '阶段下的小目标全部完成后，这个阶段会自动点亮。') + '</p>' +
+          '<div class="form-error" data-form-error hidden role="alert"></div>' +
+          manageHtml +
+        '</form>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>' +
+        '<button type="submit" form="stageForm" class="btn btn-primary">' + (isEdit ? '保存修改' : '添加阶段') + '</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var form = root.querySelector('#stageForm');
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          setFormError(root, '');
+          var title = form.querySelector('#stageTitleInput').value;
+          try {
+            if (isEdit) {
+              Core.updateStage(plan, stageId, { title: title });
+              persist();
+              closeSheet();
+              renderAll({ scroll: 'preserve' });
+              showToast('阶段已保存。');
+            } else {
+              Core.addStage(plan, { title: title }, new Date());
+              persist();
+              closeSheet();
+              renderAll({ scroll: 'preserve' });
+              showToast('阶段已添加。');
+            }
+          } catch (error) {
+            setFormError(root, error.message);
+          }
+        });
+        if (isEdit) {
+          root.querySelector('[data-stage-add-daily]').addEventListener('click', function () {
+            requestAddDaily(plan.id, stageId);
+          });
+          root.querySelector('[data-stage-delete]').addEventListener('click', function () {
+            requestDeleteStage(plan.id, stageId);
+          });
+        }
+      }
+    });
+  }
+
+  function openDailyForm(mode, planId, stageId, goalId, options) {
+    var opts = options || {};
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    if (!plan || !stage) {
+      showToast('找不到所属的阶段。', 'danger');
+      return;
+    }
+    var isEdit = mode === 'edit';
+    var goal = isEdit ? Core.findGoal(stage, goalId) : null;
+    if (isEdit && !goal) {
+      showToast('找不到这个小目标。', 'danger');
+      return;
+    }
+    var pendingLike = !goal || goal.status === 'pending';
+    var fallbackDate = Core.nextAvailableDate(plan, state.today);
+    var dateValue = goal ? goal.dueDate : fallbackDate;
+    if (pendingLike && dateValue < state.today) dateValue = fallbackDate;
+    var quickDates = [];
+    if (pendingLike) {
+      [0, 1].forEach(function (offset) {
+        var quickDate = Core.addDays(state.today, offset);
+        if (!Core.isOnLeave(plan, quickDate)) {
+          quickDates.push({ date: quickDate, label: offset === 0 ? '今天' : '明天' });
+        }
+      });
+    }
+    var quickHtml = quickDates.length
+      ? '<div class="quick-dates" aria-label="快速选择日期">' + quickDates.map(function (item) {
+          return '<button type="button" class="chip-button" data-set-date="' + esc(item.date) + '">' + esc(item.label) + '</button>';
+        }).join('') + '</div>'
+      : '';
+    var minAttribute = pendingLike ? ' min="' + state.today + '"' : '';
+    var hint = pendingLike
+      ? '待完成的小目标不能安排在过去的日期，也不能落在请假期间。'
+      : '修改已完成目标的标题或日期，不会取消它已经点亮的状态。';
+    var formHint = isEdit && goal.status === 'pending'
+      ? '修改日期会记入延期历史。' + hint
+      : hint;
+    var dangerHtml = isEdit
+      ? '<section class="danger-block"><button type="button" class="danger-link" data-daily-delete>' + icon('trash') + '删除这个小目标</button></section>'
+      : '';
+
+    showSheet({
+      title: isEdit ? '编辑小目标' : '添加小目标',
+      subtitle: isEdit ? stageOrdinal(plan.stages.indexOf(stage)) + '：' + stage.title : '给这个阶段安排一件今天能完成的事。',
+      bodyHtml:
+        '<form id="dailyForm" class="form" autocomplete="off">' +
+          '<div class="field">' +
+            '<label for="dailyTitleInput">每日小目标</label>' +
+            '<textarea id="dailyTitleInput" name="dailyTitle" class="textarea" rows="2" required maxlength="' + Core.LIMITS.goalTitle +
+              '" placeholder="例如：读完这一章的第三节并记下两个问题…" data-autofocus>' + esc(goal ? goal.title : '') + '</textarea>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="dailyDateInput">计划完成日期</label>' +
+            '<input id="dailyDateInput" name="dueDate" class="input input--date" type="date" required' + minAttribute + ' value="' + esc(dateValue) + '">' +
+            quickHtml +
+          '</div>' +
+          '<p class="field-hint">' + esc(formHint) + '</p>' +
+          '<div class="form-error" data-form-error hidden role="alert"></div>' +
+          dangerHtml +
+        '</form>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>' +
+        '<button type="submit" form="dailyForm" class="btn btn-primary">' + (isEdit ? '保存修改' : '添加小目标') + '</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var form = root.querySelector('#dailyForm');
+        var dateInput = form.querySelector('#dailyDateInput');
+        Array.prototype.forEach.call(form.querySelectorAll('[data-set-date]'), function (button) {
+          button.addEventListener('click', function () {
+            dateInput.value = button.dataset.setDate;
+            setFormError(root, '');
+          });
+        });
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          setFormError(root, '');
+          var title = form.querySelector('#dailyTitleInput').value;
+          var dueDate = dateInput.value;
+          try {
+            if (isEdit) {
+              Core.updateDailyGoal(plan, stageId, goalId, { title: title, dueDate: dueDate }, new Date(), state.today);
+              persist();
+              closeSheet();
+              renderAll({ scroll: 'preserve' });
+              showToast('小目标已保存。');
+            } else {
+              Core.addDailyGoal(plan, stageId, { title: title, dueDate: dueDate }, new Date(), state.today);
+              persist();
+              closeSheet();
+              renderAll({ scroll: 'preserve' });
+              var message = opts.reopenPlan
+                ? '已添加小目标，阶段和总目标已重新打开。'
+                : (opts.reopenStage ? '已添加小目标，阶段已重新打开。' : '小目标已添加。');
+              showToast(message);
+            }
+          } catch (error) {
+            setFormError(root, error.message);
+          }
+        });
+        if (isEdit) {
+          root.querySelector('[data-daily-delete]').addEventListener('click', function () {
+            requestDeleteGoal(plan.id, stageId, goalId);
+          });
+        }
+      }
+    });
+  }
+
+  function requestAddStage(planId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) return;
+    if (Core.planProgress(plan).isComplete) {
+      showConfirm({
+        title: '重新打开总目标？',
+        messageHtml:
+          '<p>这个课题的总目标已经点亮。</p>' +
+          '<p>新增阶段后，总目标会恢复为未完成，完成页里的总目标会熄灭；已经点亮过的阶段和小目标记录会保留。</p>',
+        confirmLabel: '继续添加阶段',
+        tone: 'primary',
+        onConfirm: function () {
+          openStageForm('add', planId);
+        }
+      });
+    } else {
+      openStageForm('add', planId);
+    }
+  }
+
+  function requestAddDaily(planId, stageId) {
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    if (!plan || !stage) return;
+    var stageDone = Core.stageProgress(stage).isComplete;
+    var planDone = Core.planProgress(plan).isComplete;
+    if (stageDone) {
+      var effects = planDone ? '这个阶段和总目标都会恢复为未完成，完成页里它们会熄灭' : '这个阶段会恢复为未完成，完成页里它会熄灭';
+      showConfirm({
+        title: '重新打开这个阶段？',
+        messageHtml:
+          '<p>' + makeLabel(stage.title) + '已经点亮。</p>' +
+          '<p>新增小目标后，' + effects + '；已经点亮的完成记录会保留。</p>',
+        confirmLabel: '继续添加小目标',
+        tone: 'primary',
+        onConfirm: function () {
+          openDailyForm('add', planId, stageId, null, { reopenStage: true, reopenPlan: planDone });
+        }
+      });
+    } else {
+      openDailyForm('add', planId, stageId, null, {});
+    }
+  }
+
+  function buildGoalHistory(goal) {
+    var events = [];
+    goal.deferrals.forEach(function (entry) {
+      var text;
+      if (entry.type === 'auto') text = '自动顺延 ' + Math.abs(entry.days) + ' 天：' + formatShortDate(entry.from) + ' → ' + formatShortDate(entry.to);
+      else if (entry.type === 'leave') text = '请假顺延 ' + Math.abs(entry.days) + ' 天：' + formatShortDate(entry.from) + ' → ' + formatShortDate(entry.to);
+      else if (entry.type === 'leave-reverted') text = '撤销请假，日期提前 ' + Math.abs(entry.days) + ' 天：' + formatShortDate(entry.from) + ' → ' + formatShortDate(entry.to);
+      else if (entry.days >= 0) text = '手动顺延 ' + Math.abs(entry.days) + ' 天：' + formatShortDate(entry.from) + ' → ' + formatShortDate(entry.to);
+      else text = '手动提前 ' + Math.abs(entry.days) + ' 天：' + formatShortDate(entry.from) + ' → ' + formatShortDate(entry.to);
+      events.push({ at: entry.at || '', order: 1, text: text });
+    });
+    goal.completionHistory.forEach(function (record) {
+      events.push({ at: record.completedAt, order: 2, text: '完成，目标点亮' });
+      if (record.reopenedAt) events.push({ at: record.reopenedAt, order: 3, text: '恢复为待完成' });
+    });
+    events.sort(function (a, b) {
+      if (a.at !== b.at) return String(a.at).localeCompare(String(b.at));
+      return a.order - b.order;
+    });
+    return events;
+  }
+
+  function openGoalDetail(planId, stageId, goalId) {
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    var goal = Core.findGoal(stage, goalId);
+    if (!plan || !stage || !goal) {
+      showToast('找不到这个小目标。', 'danger');
+      return;
+    }
+    var complete = goal.status === 'completed';
+    var stageIndex = plan.stages.indexOf(stage);
+    var delta = Core.diffDays(goal.originalDueDate, goal.dueDate);
+    var deltaLabel = delta > 0 ? '顺延 ' + delta + ' 天' : (delta < 0 ? '提前 ' + Math.abs(delta) + ' 天' : '未延期');
+    var history = buildGoalHistory(goal);
+    var historyHtml = history.length
+      ? '<ol class="history-list">' + history.map(function (entry) {
+          return '<li><span class="history-text">' + esc(entry.text) + '</span><span class="history-time">' + esc(formatIsoStamp(entry.at, true)) + '</span></li>';
+        }).join('') + '</ol>'
+      : '<p class="empty-hint">还没有延期或重新打开的记录。</p>';
+    var reopenBlock = complete
+      ? '<section class="reopen-block">' +
+          '<p>恢复后，它会回到计划页；如果阶段或总目标已经点亮，它们会一起熄灭。完成记录会保留。</p>' +
+          '<button type="button" class="btn btn-ghost btn-small" data-detail-reopen>恢复为待完成</button>' +
+        '</section>'
+      : '';
+
+    showSheet({
+      title: '目标记录',
+      subtitle: stageOrdinal(stageIndex) + '：' + stage.title,
+      bodyHtml:
+        '<div class="detail-top">' +
+          '<span class="status-chip ' + (complete ? 'status-chip--done' : 'status-chip--pending') + '">' + (complete ? '已点亮' : '待完成') + '</span>' +
+          '<h3 class="detail-title">' + esc(goal.title) + '</h3>' +
+          '<dl class="fact-grid">' +
+            '<div><dt>原定日期</dt><dd>' + esc(formatShortDate(goal.originalDueDate)) + '</dd></div>' +
+            '<div><dt>当前到期日</dt><dd>' + esc(taskDateLabel(goal.dueDate, true)) + '</dd></div>' +
+            '<div><dt>日程变化</dt><dd>' + esc(deltaLabel) + '</dd></div>' +
+            (complete ? '<div><dt>完成时间</dt><dd>' + esc(formatIsoStamp(goal.completedAt, true)) + '</dd></div>' : '') +
+          '</dl>' +
+        '</div>' +
+        '<section class="history-section"><h4>来路</h4>' + historyHtml + '</section>' +
+        reopenBlock +
+        '<section class="danger-block"><button type="button" class="danger-link" data-detail-delete>' + icon('trash') + '删除这个小目标</button></section>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>关闭</button>' +
+        '<button type="button" class="btn btn-primary" data-detail-edit>' + icon('edit') + '编辑目标</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        root.querySelector('[data-detail-edit]').addEventListener('click', function () {
+          openDailyForm('edit', planId, stageId, goalId);
+        });
+        root.querySelector('[data-detail-delete]').addEventListener('click', function () {
+          requestDeleteGoal(planId, stageId, goalId);
+        });
+        var reopenButton = root.querySelector('[data-detail-reopen]');
+        if (reopenButton) {
+          reopenButton.addEventListener('click', function () {
+            var stageAffected = Core.stageProgress(stage).isComplete;
+            var planAffected = Core.planProgress(plan).isComplete;
+            var effects = [];
+            if (stageAffected) effects.push('这个阶段');
+            if (planAffected) effects.push('总目标');
+            var message = '<p>' + makeLabel(goal.title) + '会回到计划页。</p>';
+            if (effects.length) message += '<p>' + effects.join('和') + '会一起熄灭。</p>';
+            message += '<p>完成记录会保留。</p>';
+            showConfirm({
+              title: '恢复为待完成？',
+              messageHtml: message,
+              confirmLabel: '恢复为待完成',
+              tone: 'primary',
+              onConfirm: function () {
+                try {
+                  Core.reopenGoal(plan, stageId, goalId, new Date());
+                  Core.settleDatabase(state.db, new Date());
+                  persist();
+                  closeSheet();
+                  renderAll({ scroll: 'preserve' });
+                  showToast('已恢复为待完成，目标回到计划页。');
+                } catch (error) {
+                  closeSheet();
+                  showToast(error.message, 'danger');
+                }
+              }
+            });
+          });
+        }
+      }
+    });
+  }
+
+  function openLeaveForm(planId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) return;
+    if (Core.planProgress(plan).isComplete) {
+      showToast('总目标已经点亮，不需要再请假。');
+      return;
+    }
+    var startDate = Core.nextAvailableDate(plan, state.today);
+    var endDate = startDate;
+    showSheet({
+      title: '请假',
+      subtitle: '暂停一个课题，把未完成的小目标整体向后顺延。',
+      bodyHtml:
+        '<form id="leaveForm" class="form" autocomplete="off">' +
+          '<div class="date-pair">' +
+            '<div class="field"><label for="leaveStartInput">开始日期</label>' +
+              '<input id="leaveStartInput" name="leaveStart" class="input input--date" type="date" required min="' + state.today + '" value="' + esc(startDate) + '" data-autofocus></div>' +
+            '<div class="field"><label for="leaveEndInput">结束日期</label>' +
+              '<input id="leaveEndInput" name="leaveEnd" class="input input--date" type="date" required min="' + esc(startDate) + '" value="' + esc(endDate) + '"></div>' +
+          '</div>' +
+          '<div class="leave-quick">' +
+            '<span class="leave-duration">共 <strong data-leave-days>1</strong> 天</span>' +
+            '<div class="quick-dates" aria-label="快速选择请假长度">' +
+              '<button type="button" class="chip-button" data-leave-days-button="1">1 天</button>' +
+              '<button type="button" class="chip-button" data-leave-days-button="2">2 天</button>' +
+              '<button type="button" class="chip-button" data-leave-days-button="3">3 天</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field">' +
+            '<label for="leaveReasonInput">请假理由</label>' +
+            '<textarea id="leaveReasonInput" name="leaveReason" class="textarea" rows="3" required maxlength="' + Core.LIMITS.leaveReason +
+              '" placeholder="例如：身体不适，需要休息一天…"></textarea>' +
+          '</div>' +
+          '<div class="rule-note">' +
+            '<p>请假只影响这个课题：未完成的小目标会全部向后顺延同样的天数，已完成的记录不变。</p>' +
+            '<p>请假当天不会再次触发自动延期。</p>' +
+          '</div>' +
+          '<div class="form-error" data-form-error hidden role="alert"></div>' +
+        '</form>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>' +
+        '<button type="submit" form="leaveForm" class="btn btn-primary">确认请假</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var form = root.querySelector('#leaveForm');
+        var startInput = form.querySelector('#leaveStartInput');
+        var endInput = form.querySelector('#leaveEndInput');
+        var duration = form.querySelector('[data-leave-days]');
+        function updateDuration() {
+          var start = startInput.value;
+          var end = endInput.value;
+          if (start && end && end >= start) {
+            duration.textContent = String(Core.rangeDays(start, end));
+          } else {
+            duration.textContent = '—';
+          }
+        }
+        startInput.addEventListener('input', function () {
+          endInput.min = startInput.value || state.today;
+          if (!endInput.value || endInput.value < startInput.value) endInput.value = startInput.value;
+          updateDuration();
+          setFormError(root, '');
+        });
+        startInput.addEventListener('change', function () {
+          endInput.min = startInput.value || state.today;
+          if (!endInput.value || endInput.value < startInput.value) endInput.value = startInput.value;
+          updateDuration();
+        });
+        endInput.addEventListener('input', function () {
+          updateDuration();
+          setFormError(root, '');
+        });
+        Array.prototype.forEach.call(form.querySelectorAll('[data-leave-days-button]'), function (button) {
+          button.addEventListener('click', function () {
+            var start = startInput.value;
+            if (!start) return;
+            endInput.value = Core.addDays(start, Number(button.dataset.leaveDaysButton) - 1);
+            updateDuration();
+            setFormError(root, '');
+          });
+        });
+        updateDuration();
+        form.addEventListener('submit', function (event) {
+          event.preventDefault();
+          setFormError(root, '');
+          try {
+            var leave = Core.addLeave(plan, {
+              startDate: startInput.value,
+              endDate: endInput.value,
+              reason: form.querySelector('#leaveReasonInput').value
+            }, new Date(), state.today);
+            persist();
+            closeSheet();
+            renderAll({ scroll: 'preserve' });
+            showToast('已请假 ' + leave.days + ' 天，待完成的小目标已整体顺延。');
+          } catch (error) {
+            setFormError(root, error.message);
+          }
+        });
+      }
+    });
+  }
+
+  function requestRemoveLeave(planId, leaveId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) return;
+    var leave = plan.leaves.find(function (item) { return item.id === leaveId; });
+    if (!leave) return;
+    if (leave.startDate <= state.today) {
+      showToast('已经开始的请假不能删除。', 'danger');
+      return;
+    }
+    showConfirm({
+      title: '删除这次请假？',
+      messageHtml:
+        '<p>' + esc(formatDateSpan(leave.startDate, leave.endDate)) + '（共 ' + leave.days + ' 天）的请假记录会移除。</p>' +
+        '<p>尚未完成、且受这次请假影响的小目标会整体提前 ' + leave.days + ' 天；已完成的目标和记录不变。</p>' +
+        '<p class="confirm-fine">删除前会自动保存一份最近备份。</p>',
+      confirmLabel: '删除请假',
+      onConfirm: function () {
+        if (!saveBackup('删除请假前')) {
+          closeSheet();
+          showToast('无法保存备份，已取消删除请假。', 'danger');
+          return;
+        }
+        try {
+          Core.removeLeave(plan, leaveId, new Date(), state.today);
+          Core.settleDatabase(state.db, new Date());
+          persist();
+          closeSheet();
+          renderAll({ scroll: 'preserve' });
+          showToast('请假已删除，相关小目标的日期已恢复。');
+        } catch (error) {
+          closeSheet();
+          showToast(error.message, 'danger');
+        }
+      }
+    });
+  }
+
+  function requestDeleteGoal(planId, stageId, goalId) {
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    var goal = Core.findGoal(stage, goalId);
+    if (!plan || !stage || !goal) return;
+    var message;
+    if (goal.status === 'completed') {
+      var stageLit = Core.stageProgress(stage).isComplete;
+      var planLit = Core.planProgress(plan).isComplete;
+      var effect = '';
+      if (stageLit && planLit) effect = '这个阶段和总目标都会熄灭，';
+      else if (stageLit) effect = '这个阶段会熄灭，';
+      else if (planLit) effect = '总目标会熄灭，';
+      else effect = '这个阶段的已点亮数量会减少，';
+      message =
+        '<p>' + makeLabel(goal.title) + '已经点亮。删除会同时改变完成页和阶段状态：它会从完成页移除，' + effect + '它的延期和完成记录也会一起删除。</p>' +
+        '<p class="confirm-fine">删除前会自动保存一份最近备份。</p>';
+    } else {
+      message =
+        '<p>' + makeLabel(goal.title) + '会从计划和完成页同时移除，它的记录也会一起删除。</p>' +
+        '<p class="confirm-fine">删除前会自动保存一份最近备份。</p>';
+    }
+    showConfirm({
+      title: '删除这个小目标？',
+      messageHtml: message,
+      confirmLabel: '删除小目标',
+      onConfirm: function () {
+        if (!saveBackup('删除目标前')) {
+          closeSheet();
+          showToast('无法保存备份，已取消删除。', 'danger');
+          return;
+        }
+        try {
+          Core.deleteDailyGoal(plan, stageId, goalId);
+          persist();
+          closeSheet();
+          renderAll({ scroll: 'preserve' });
+          showToast('小目标已删除。');
+        } catch (error) {
+          closeSheet();
+          showToast(error.message, 'danger');
+        }
+      }
+    });
+  }
+
+  function requestDeleteStage(planId, stageId) {
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    if (!plan || !stage) return;
+    var progress = Core.stageProgress(stage);
+    var message =
+      '<p>' + makeLabel(stage.title) + '会连同下面的 ' + progress.total + ' 个小目标一起删除（其中已点亮 ' + progress.completed + ' 个）。</p>';
+    if (progress.isComplete) message += '<p>这个阶段已经点亮；删除后它会从完成页移除，' + (Core.planProgress(plan).isComplete ? '总目标也会熄灭。' : '完成页里的阶段状态会改变。') + '</p>';
+    message += '<p class="confirm-fine">删除前会自动保存一份最近备份。</p>';
+    showConfirm({
+      title: '删除这个阶段？',
+      messageHtml: message,
+      confirmLabel: '删除阶段',
+      onConfirm: function () {
+        if (!saveBackup('删除阶段前')) {
+          closeSheet();
+          showToast('无法保存备份，已取消删除。', 'danger');
+          return;
+        }
+        try {
+          Core.deleteStage(plan, stageId);
+          persist();
+          closeSheet();
+          renderAll({ scroll: 'preserve' });
+          showToast('阶段已删除。');
+        } catch (error) {
+          closeSheet();
+          showToast(error.message, 'danger');
+        }
+      }
+    });
+  }
+
+  function requestDeletePlan(planId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) return;
+    var progress = Core.planProgress(plan);
+    var totalGoals = progress.totalDaily;
+    var message =
+      '<p>' + makeLabel(plan.title) + '会连同 ' + plan.stages.length + ' 个阶段、' + totalGoals + ' 个小目标（已点亮 ' + progress.completedDaily + ' 个）' +
+        (plan.leaves.length ? '以及 ' + plan.leaves.length + ' 条请假记录' : '') + '一起删除。</p>';
+    if (progress.isComplete) message += '<p>它已经点亮，完成页里属于它的记录也会一起移除。</p>';
+    message += '<p class="confirm-fine">删除前会自动保存一份最近备份。</p>';
+    showConfirm({
+      title: '删除这个课题？',
+      messageHtml: message,
+      confirmLabel: '删除课题',
+      onConfirm: function () {
+        if (!saveBackup('删除课题前')) {
+          closeSheet();
+          showToast('无法保存备份，已取消删除。', 'danger');
+          return;
+        }
+        try {
+          Core.deletePlan(state.db, planId);
+          persist();
+          closeSheet();
+          state.view = 'plan';
+          renderAll({ scroll: 'top' });
+          showToast('课题已删除。需要时可在「我的」里恢复上次备份。');
+        } catch (error) {
+          closeSheet();
+          showToast(error.message, 'danger');
+        }
+      }
+    });
+  }
+
+  /* ---------- data, import, export ---------- */
+
+  function exportData() {
+    if (state.db.plans.length === 0) {
+      showToast('还没有可以导出的课题。');
+      return;
+    }
+    var json = Core.serializeDatabase(state.db, new Date());
+    var blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'shiji-backup-' + fileStamp(new Date()) + '.json';
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+    showToast('已导出备份文件。');
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    area.style.pointerEvents = 'none';
+    document.body.appendChild(area);
+    var ok = false;
+    try {
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+    } catch (_error) {
+      ok = false;
+    }
+    area.remove();
+    return ok;
+  }
+
+  function openCopyTextSheet(text) {
+    showSheet({
+      title: '复制全部数据',
+      subtitle: '浏览器没有允许自动复制，请长按或全选下面的文字。',
+      bodyHtml:
+        '<div class="field"><label for="copyTextArea">计划数据（JSON）</label>' +
+        '<textarea id="copyTextArea" name="exportedJson" class="textarea code-textarea" rows="11" readonly autocomplete="off" spellcheck="false"></textarea></div>',
+      footerHtml: '<button type="button" class="btn btn-primary" data-sheet-close>关闭</button>',
+      onMount: function (root) {
+        var area = root.querySelector('#copyTextArea');
+        area.value = text;
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        area.focus();
+        area.select();
+      }
+    });
+  }
+
+  function copyAllData() {
+    if (state.db.plans.length === 0) {
+      showToast('还没有可以复制的课题。');
+      return;
+    }
+    var text = Core.serializeDatabase(state.db, new Date());
+    copyText(text).then(function (ok) {
+      if (ok) showToast('已复制全部数据，可以粘贴到对话里发给我。');
+      else openCopyTextSheet(text);
+    });
+  }
+
+  function openPasteImport() {
+    showSheet({
+      title: '粘贴数据导入',
+      subtitle: '把整理好的 JSON 粘贴进来，先预览再决定是否导入。',
+      bodyHtml:
+        '<div class="field">' +
+          '<label for="pasteImportInput">计划数据（JSON）</label>' +
+          '<textarea id="pasteImportInput" name="planJson" class="textarea code-textarea" rows="11" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder=\'{"format":"shiji-goals","schemaVersion":1,"plans":[...]}\' data-autofocus></textarea>' +
+          '<p class="field-hint">支持直接粘贴整个 JSON，也支持带代码块的文字。</p>' +
+        '</div>' +
+        '<div class="form-error" data-form-error hidden role="alert"></div>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>' +
+        '<button type="button" class="btn btn-primary" data-paste-preview>验证并预览</button>',
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var textarea = root.querySelector('#pasteImportInput');
+        root.querySelector('[data-paste-preview]').addEventListener('click', function () {
+          setFormError(root, '');
+          var result = Core.parseImportText(textarea.value, new Date());
+          if (!result.ok) {
+            var lines = result.errors.slice(0, 4);
+            if (result.errors.length > 4) lines.push('……还有 ' + (result.errors.length - 4) + ' 条问题。');
+            setFormError(root, lines.join('\n'));
+            return;
+          }
+          openImportPreview(result.db, '粘贴的数据');
+        });
+      }
+    });
+  }
+
+  function openImportError(title, errors, fromFile) {
+    var list = errors.slice(0, 8).map(function (message) { return '<li>' + esc(message) + '</li>'; }).join('');
+    if (errors.length > 8) list += '<li>……还有 ' + (errors.length - 8) + ' 条问题。</li>';
+    showSheet({
+      title: title || '无法导入',
+      bodyHtml:
+        '<div class="confirm-copy"><p>文件没有导入，当前数据没有变化。</p>' +
+        '<ul class="error-list">' + list + '</ul></div>',
+      footerHtml:
+        '<button type="button" class="btn btn-ghost" data-sheet-close data-autofocus>关闭</button>' +
+        (fromFile ? '<button type="button" class="btn btn-primary" data-retry-file>重新选择文件</button>' : ''),
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var retry = root.querySelector('[data-retry-file]');
+        if (retry) {
+          retry.addEventListener('click', function () {
+            closeSheet();
+            window.setTimeout(function () { dom.importFileInput.click(); }, 30);
+          });
+        }
+      }
+    });
+  }
+
+  function handleImportFile() {
+    var input = dom.importFileInput;
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      openImportError('文件太大', ['请选择不超过 5 MB 的 JSON 文件。'], true);
+      return;
+    }
+    file.text().then(function (text) {
+      var result = Core.parseImportText(text, new Date());
+      if (!result.ok) {
+        openImportError('无法导入「' + file.name + '」', result.errors, true);
+        return;
+      }
+      openImportPreview(result.db, '文件：' + file.name);
+    }).catch(function (error) {
+      openImportError('文件读取失败', [error && error.message ? error.message : '浏览器无法读取这个文件。'], true);
+    });
+  }
+
+  function countGoals(plan) {
+    var total = 0;
+    var completed = 0;
+    plan.stages.forEach(function (stage) {
+      stage.dailyGoals.forEach(function (goal) {
+        total += 1;
+        if (goal.status === 'completed') completed += 1;
+      });
+    });
+    return { total: total, completed: completed };
+  }
+
+  function openImportPreview(incomingDb, sourceLabel) {
+    var currentHasPlans = state.db.plans.length > 0;
+    var currentById = {};
+    state.db.plans.forEach(function (plan) { currentById[plan.id] = true; });
+    var stats = { added: 0, updated: 0, kept: state.db.plans.length };
+    var importedStageCount = 0;
+    var importedGoalCount = 0;
+    var rows = incomingDb.plans.map(function (plan) {
+      var exists = !!currentById[plan.id];
+      if (exists) stats.updated += 1;
+      else stats.added += 1;
+      var counts = countGoals(plan);
+      importedStageCount += plan.stages.length;
+      importedGoalCount += counts.total;
+      return '<li class="import-plan-row">' +
+        '<span class="import-badge ' + (exists ? 'import-badge--update' : 'import-badge--new') + '">' + (exists ? '更新' : '新增') + '</span>' +
+        '<div class="import-plan-copy"><strong>' + esc(plan.title) + '</strong>' +
+        '<span>' + plan.stages.length + ' 个阶段，' + counts.total + ' 个小目标</span></div>' +
+      '</li>';
+    }).join('');
+    stats.kept = currentHasPlans ? state.db.plans.length - stats.updated : 0;
+    var incomingCount = incomingDb.plans.length;
+    var summaryText = incomingCount === 0
+      ? '文件里没有课题。'
+      : currentHasPlans
+        ? '合并后会新增 ' + stats.added + ' 个课题、更新 ' + stats.updated + ' 个课题，保留当前数据里另外 ' + Math.max(0, stats.kept) + ' 个课题。'
+        : '将导入 ' + incomingCount + ' 个课题。';
+    var bodyHtml =
+      '<div class="import-overview">' +
+        '<div class="import-source">来源：' + esc(sourceLabel) + '</div>' +
+        '<p class="import-summary">' + esc(summaryText) + '</p>' +
+        '<p class="import-counts">文件包含 ' + incomingCount + ' 个课题、' + importedStageCount + ' 个阶段、' + importedGoalCount + ' 个每日小目标。</p>' +
+      '</div>' +
+      (rows ? '<ul class="import-plan-list">' + rows + '</ul>' : '<p class="empty-hint">文件里没有课题。</p>') +
+      '<div class="rule-note">' +
+        '<p>导入前会自动把当前数据保存为「上次备份」，可在「我的」里恢复。</p>' +
+        '<p>文件里已经过期且未完成的小目标，会在导入后自动顺延到今天。</p>' +
+        (currentHasPlans ? '<p>「覆盖全部」会用文件内容替换当前所有课题，不能与「合并导入」同时进行。</p>' : '') +
+      '</div>';
+    var footerHtml = '<button type="button" class="btn btn-ghost" data-sheet-close>取消</button>';
+    if (currentHasPlans) {
+      if (incomingCount > 0) footerHtml += '<button type="button" class="btn btn-primary" data-import-merge>合并导入</button>';
+      footerHtml += '<button type="button" class="btn btn-danger-ghost" data-import-replace>覆盖全部</button>';
+    } else {
+      footerHtml += '<button type="button" class="btn btn-primary" data-import-primary>' + (incomingCount > 0 ? '导入这 ' + incomingCount + ' 个课题' : '导入数据') + '</button>';
+    }
+    showSheet({
+      title: '导入预览',
+      subtitle: '确认要导入的内容；现在还没有改动任何数据。',
+      bodyHtml: bodyHtml,
+      footerHtml: footerHtml,
+      wide: true,
+      onMount: function (root) {
+        root.querySelector('[data-sheet-close]').addEventListener('click', closeSheet);
+        var mergeButton = root.querySelector('[data-import-merge]');
+        if (mergeButton) mergeButton.addEventListener('click', function () { applyImport(incomingDb, 'merge', stats); });
+        var primaryButton = root.querySelector('[data-import-primary]');
+        if (primaryButton) primaryButton.addEventListener('click', function () { applyImport(incomingDb, 'replace', stats); });
+        var replaceButton = root.querySelector('[data-import-replace]');
+        if (replaceButton) {
+          replaceButton.addEventListener('click', function () {
+            showConfirm({
+              title: '覆盖全部数据？',
+              messageHtml:
+                '<p>当前全部 ' + state.db.plans.length + ' 个课题会被文件中的 ' + incomingCount + ' 个课题替换。</p>' +
+                '<p>当前数据会先保存为「上次备份」，可以在「我的」里恢复。</p>',
+              confirmLabel: '覆盖全部',
+              onConfirm: function () { applyImport(incomingDb, 'replace', stats); }
+            });
+          });
+        }
+      }
+    });
+  }
+
+  function applyImport(incomingDb, mode, stats) {
+    if (!saveBackup('导入前')) {
+      closeSheet();
+      showToast('无法保存导入前备份，已取消导入。', 'danger');
+      return;
+    }
+    if (mode === 'replace') {
+      state.db = Core.clone(incomingDb);
+    } else {
+      incomingDb.plans.forEach(function (incomingPlan) {
+        var index = state.db.plans.findIndex(function (plan) { return plan.id === incomingPlan.id; });
+        if (index >= 0) state.db.plans[index] = Core.clone(incomingPlan);
+        else state.db.plans.push(Core.clone(incomingPlan));
+      });
+      if (incomingDb.activePlanId && Core.findPlan(state.db, incomingDb.activePlanId)) {
+        state.db.activePlanId = incomingDb.activePlanId;
+      }
+    }
+    Core.settleDatabase(state.db, new Date());
+    if (!Core.findPlan(state.db, state.db.activePlanId)) {
+      state.db.activePlanId = state.db.plans[0] ? state.db.plans[0].id : null;
+    }
+    var saved = persist();
+    closeSheet();
+    state.view = 'plan';
+    renderAll({ scroll: 'top', scrollTab: true });
+    if (mode === 'replace') {
+      showToast(saved ? '已用导入文件替换全部数据。' : '导入完成，但浏览器无法保存数据，请立即导出备份。', saved ? 'default' : 'danger');
+    } else {
+      showToast(saved
+        ? '已导入：新增 ' + stats.added + ' 个课题，更新 ' + stats.updated + ' 个课题。'
+        : '导入完成，但浏览器无法保存数据，请立即导出备份。', saved ? 'default' : 'danger');
+    }
+  }
+
+  function requestRestoreBackup() {
+    var backup = readBackup();
+    if (!backup) {
+      showToast('还没有可恢复的备份。');
+      return;
+    }
+    var normalized = Core.normalizeDatabase(backup.data, { now: new Date() });
+    if (!normalized.ok) {
+      showToast('上次备份无法读取：' + normalized.errors[0], 'danger');
+      return;
+    }
+    showConfirm({
+      title: '恢复上次备份？',
+      messageHtml:
+        '<p>会恢复到 ' + esc(formatIsoStamp(backup.savedAt, true)) + ' 的数据' +
+        (backup.reason ? '（' + esc(backup.reason) + '）' : '') + '，包含 ' + normalized.db.plans.length + ' 个课题。</p>' +
+        '<p>当前数据会被替换；但会另外保存为新的「上次备份」，需要时可以再换回来。</p>',
+      confirmLabel: '恢复备份',
+      tone: 'primary',
+      onConfirm: function () {
+        var current = Core.clone(state.db);
+        state.db = normalized.db;
+        Core.settleDatabase(state.db, new Date());
+        persist();
+        try {
+          window.localStorage.setItem(BACKUP_KEY, JSON.stringify({
+            savedAt: new Date().toISOString(),
+            reason: '恢复备份前',
+            data: current
+          }));
+        } catch (_error) {
+          /* The restored data is already in use. */
+        }
+        closeSheet();
+        state.view = 'plan';
+        renderAll({ scroll: 'top', scrollTab: true });
+        showToast('已恢复上次备份。');
+      }
+    });
+  }
+
+  function requestClearAll() {
+    if (state.db.plans.length === 0) return;
+    showConfirm({
+      title: '清空全部数据？',
+      messageHtml:
+        '<p>当前 ' + state.db.plans.length + ' 个课题以及所有完成记录、请假记录都会从页面移除。</p>' +
+        '<p>清空前会自动保存一份「上次备份」，之后可以在「我的」里恢复。</p>',
+      confirmLabel: '清空全部',
+      onConfirm: function () {
+        if (!saveBackup('清空前')) {
+          closeSheet();
+          showToast('无法保存备份，已取消清空。', 'danger');
+          return;
+        }
+        state.db = Core.createEmptyDatabase();
+        persist();
+        closeSheet();
+        state.view = 'plan';
+        renderAll({ scroll: 'top' });
+        showToast('全部数据已清空。上次备份仍可在「我的」里恢复。');
+      }
+    });
+  }
+
+  function addDemoPlan() {
+    var demo = Core.createDemoPlan(new Date());
+    state.db.plans.push(demo);
+    state.db.activePlanId = demo.id;
+    Core.settleDatabase(state.db, new Date());
+    persist();
+    state.view = 'plan';
+    renderAll({ scroll: 'top', scrollTab: true });
+    showToast('示例课题已加入。');
+  }
+
+  function requestLoadDemo() {
+    if (state.db.plans.length === 0) {
+      addDemoPlan();
+      return;
+    }
+    showConfirm({
+      title: '载入示例课题？',
+      messageHtml:
+        '<p>会追加一个带完成记录的示例课题「示例课题：社区书房观察」，并切换到它。</p>' +
+        '<p>不会覆盖或修改你已有的课题。</p>',
+      confirmLabel: '载入示例',
+      tone: 'primary',
+      onConfirm: function () {
+        closeSheet();
+        addDemoPlan();
+      }
+    });
+  }
+
+  /* ---------- checking off a goal ---------- */
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function undoCompletedGoal(planId, stageId, goalId) {
+    var plan = Core.findPlan(state.db, planId);
+    var stage = Core.findStage(plan, stageId);
+    var goal = Core.findGoal(stage, goalId);
+    if (!goal || goal.status !== 'completed') return;
+    try {
+      Core.reopenGoal(plan, stageId, goalId, new Date());
+      Core.settleDatabase(state.db, new Date());
+      persist();
+      hideCelebration();
+      renderAll({ scroll: 'preserve' });
+      showToast('已恢复到计划页。');
+    } catch (error) {
+      showToast(error.message, 'danger');
+    }
+  }
+
+  function handleCheckGoal(input) {
+    if (state.checking) {
+      renderAll({ scroll: 'preserve' });
+      return;
+    }
+    var plan = Core.findPlan(state.db, input.dataset.planId);
+    var stage = Core.findStage(plan, input.dataset.stageId);
+    var goal = Core.findGoal(stage, input.dataset.goalId);
+    if (!plan || !stage || !goal || goal.status !== 'pending') {
+      renderAll({ scroll: 'preserve' });
+      return;
+    }
+    state.checking = true;
+    document.body.classList.add('is-checking');
+    var stageWasComplete = Core.stageProgress(stage).isComplete;
+    var planWasComplete = Core.planProgress(plan).isComplete;
+    var row = input.closest('.goal-row');
+    try {
+      Core.completeGoal(plan, stage.id, goal.id, new Date());
+    } catch (error) {
+      state.checking = false;
+      document.body.classList.remove('is-checking');
+      renderAll({ scroll: 'preserve' });
+      showToast(error.message, 'danger');
+      return;
+    }
+    if (!persist()) {
+      Core.reopenGoal(plan, stage.id, goal.id, new Date());
+      state.checking = false;
+      document.body.classList.remove('is-checking');
+      renderAll({ scroll: 'preserve' });
+      return;
+    }
+    if (row) row.classList.add('is-leaving');
+    input.disabled = true;
+    var wait = prefersReducedMotion() ? 0 : 280;
+    window.setTimeout(function () {
+      state.checking = false;
+      document.body.classList.remove('is-checking');
+      var stageAfter = Core.stageProgress(stage).isComplete;
+      var planAfter = Core.planProgress(plan).isComplete;
+      renderAll({ scroll: 'preserve', focusAfterCheck: true, checkStageId: stage.id });
+      var message;
+      var tone = 'default';
+      if (!planWasComplete && planAfter) {
+        message = '总目标已点亮。';
+        tone = 'gold';
+        showCelebration();
+      } else if (!stageWasComplete && stageAfter) {
+        message = '阶段「' + stage.title + '」已点亮。';
+        tone = 'gold';
+      } else {
+        message = '已完成「' + goal.title + '」。';
+      }
+      showToast(message, tone, '撤销', function () {
+        undoCompletedGoal(plan.id, stage.id, goal.id);
+      }, 6500);
+    }, wait);
+  }
+
+  /* ---------- navigation and events ---------- */
+
+  function setView(view) {
+    if (view !== 'plan' && view !== 'completion' && view !== 'profile') return;
+    state.view = view;
+    renderAll({ scroll: 'top' });
+    window.requestAnimationFrame(function () {
+      try {
+        dom.main.focus({ preventScroll: true });
+      } catch (_error) {
+        dom.main.focus();
+      }
+    });
+  }
+
+  function switchPlan(planId) {
+    var plan = Core.findPlan(state.db, planId);
+    if (!plan) return;
+    state.db.activePlanId = plan.id;
+    persist();
+    renderAll({ scroll: 'top', scrollTab: true, focusActiveTab: true });
+  }
+
+  function handleDocumentClick(event) {
+    if (!(event.target instanceof Element)) return;
+    var trigger = event.target.closest('[data-action]');
+    if (!trigger) return;
+    var action = trigger.dataset.action;
+    var plan = Core.getActivePlan(state.db);
+    if (action === 'set-view') setView(trigger.dataset.view);
+    else if (action === 'switch-plan') switchPlan(trigger.dataset.planId);
+    else if (action === 'new-plan') openPlanForm('add');
+    else if (action === 'edit-plan' && plan) openPlanForm('edit', plan.id);
+    else if (action === 'add-stage' && plan) requestAddStage(plan.id);
+    else if (action === 'edit-stage' && plan) openStageForm('edit', plan.id, trigger.dataset.stageId);
+    else if (action === 'add-daily' && plan) requestAddDaily(plan.id, trigger.dataset.stageId);
+    else if (action === 'open-goal') openGoalDetail(trigger.dataset.planId || (plan && plan.id), trigger.dataset.stageId, trigger.dataset.goalId);
+    else if (action === 'open-leave' && plan) openLeaveForm(plan.id);
+    else if (action === 'load-demo') requestLoadDemo();
+    else if (action === 'export-data') exportData();
+    else if (action === 'copy-data') copyAllData();
+    else if (action === 'import-file') dom.importFileInput.click();
+    else if (action === 'import-paste') openPasteImport();
+    else if (action === 'restore-backup') requestRestoreBackup();
+    else if (action === 'clear-all') requestClearAll();
+  }
+
+  function handleDocumentChange(event) {
+    if (!(event.target instanceof Element)) return;
+    var input = event.target.closest('input[data-check-goal]');
+    if (!input) return;
+    if (!input.checked) {
+      renderAll({ scroll: 'preserve' });
+      return;
+    }
+    if (state.checking) return;
+    handleCheckGoal(input);
+  }
+
+  function checkDayRollover(showMessage) {
+    var actual = Core.todayString(new Date());
+    if (actual === lastRefreshDay) return;
+    lastRefreshDay = actual;
+    state.today = actual;
+    var changed = Core.settleDatabase(state.db, new Date());
+    if (changed) persist();
+    renderAll({ scroll: 'preserve' });
+    if (showMessage !== false) {
+      showToast(changed ? '新的一天，未完成且已过期的小目标已自动顺延。' : '新的一天，计划已更新。');
+    }
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    var secure = window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!secure) return;
+    navigator.serviceWorker.register('./sw.js').catch(function () {
+      /* Offline caching is optional; the app works without it. */
+    });
+  }
+
+  function cacheDom() {
+    dom.headerDate = document.getElementById('headerDate');
+    dom.planTabsWrap = document.getElementById('planTabsWrap');
+    dom.planTabs = document.getElementById('planTabs');
+    dom.main = document.getElementById('main');
+    dom.navPlan = document.getElementById('navPlan');
+    dom.navDot = document.getElementById('navDot');
+    dom.navButtons = document.querySelectorAll('.nav-button');
+    dom.toastRegion = document.getElementById('toastRegion');
+    dom.celebrationRegion = document.getElementById('celebrationRegion');
+    dom.sheet = document.getElementById('sheetDialog');
+    dom.sheetContent = document.getElementById('sheetContent');
+    dom.importFileInput = document.getElementById('importFileInput');
+    dom.favicon = document.getElementById('favicon');
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', handleDocumentClick);
+    document.addEventListener('change', handleDocumentChange);
+    dom.importFileInput.addEventListener('change', handleImportFile);
+    dom.sheet.addEventListener('click', function (event) {
+      if (event.target === dom.sheet) closeSheet();
+    });
+    dom.sheet.addEventListener('close', function () {
+      document.body.classList.remove('modal-open');
+      sheetCloseCallback = null;
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkDayRollover(true);
+    });
+    window.addEventListener('focus', function () {
+      checkDayRollover(true);
+    });
+    window.setInterval(function () {
+      checkDayRollover(true);
+    }, 30000);
+  }
+
+  function boot() {
+    cacheDom();
+    bindEvents();
+    var loaded = loadDatabaseFromStorage();
+    state.db = loaded.db;
+    state.today = Core.todayString(new Date());
+    lastRefreshDay = state.today;
+    if (Core.settleDatabase(state.db, new Date())) persist();
+    renderAll({ scroll: 'top' });
+    if (loaded.error) {
+      window.setTimeout(function () {
+        showSheet({
+          title: '本地数据未能读取',
+          subtitle: '没有改动浏览器里原有的数据。',
+          bodyHtml: '<div class="confirm-copy"><p>' + esc(loaded.error) + '</p><p>可以先导入之前导出的备份，或者从空白手账开始。</p></div>',
+          footerHtml: '<button type="button" class="btn btn-primary" data-error-close data-autofocus>知道了</button>',
+          onMount: function (root) {
+            root.querySelector('[data-error-close]').addEventListener('click', closeSheet);
+          }
+        });
+      }, 80);
+    }
+    if (document.readyState === 'complete') registerServiceWorker();
+    else window.addEventListener('load', registerServiceWorker);
+  }
+
+  boot();
+
+}());
+
+</script>
+</body>
+</html>
